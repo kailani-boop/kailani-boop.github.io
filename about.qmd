@@ -1,0 +1,10 @@
+---
+title: "About"
+---
+
+Edits:
+
+- Education (MEDS, undergrad school and major)
+- Skills (R, spatial analysis, remote sensing, Git)
+- Interests or the kind of work you want
+- Contact info or LinkedIn, if you want

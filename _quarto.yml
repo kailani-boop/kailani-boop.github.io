@@ -1,0 +1,26 @@
+project:
+  type: website
+  output-dir: docs
+
+execute:
+  freeze: auto
+
+website:
+  title: "Kailani Latimer"
+  site-url: https://kailani-boop.github.io
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: about.qmd
+        text: About
+      - href: blog.qmd
+        text: Blog
+    right:
+      - icon: github
+        href: https://github.com/kailani-boop
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css

@@ -1,0 +1,260 @@
+---
+title: "Lights Out in Houston"
+subtitle: "Using satellite night lights to estimate how many homes lost power in the February 2021 Texas winter storms"
+description: "A remote sensing look at the 2021 Texas power crisis: comparing VIIRS night light imagery before and after the storms to map blackouts across the Houston metro area."
+author:
+  - name: Kailani Latimer
+    affiliation: MEDS, UC Santa Barbara
+date: 2026-12-02
+categories: [R, Remote Sensing, Geospatial, Energy, MEDS]
+# image: preview.png   # optional: save one of the maps as a thumbnail for your blog listing
+format:
+  html:
+    toc: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## Introduction
+
+### My Question
+
+In February of 2021, Texas experienced a historic deep freeze and winter storm, also known as the Great Texas Freeze. It caused widespread power outages, water shortages, and severe infrastructure damage. Millions of people lost electricity in the coldest weather many of them had ever experienced. 
+
+Outage numbers from utilities tell us *how many* customers lost power, but not always *where* the power was lost. So, I asked a spatial question: 
+
+> **Can we use satellite images of the Earth at night to map where Houston lost power, and estimate how many homes were affected?**
+
+
+## Why This Matters
+
+The Great Texas Freeze consisted of three back-to-back storms from February 10th to the 20th of 2021. The storms brought heavy snow, sleet, and freezing rain. With these dangerous conditions, it led to widespread closures and accidents on a lot of the roads. Many counties experienced the coldest weather they've had in 70+ years. Demand on the power grid spiked as people tried to stay warm, while power plants, natural gas wells, and pipelines froze and went offline. Texas hasn't experienced this before, so these facilities weren't equipped with sufficient winterization. To keep the whole grid from collapsing, the Electric Reliability Council of Texas (ERCOT) ordered rolling blackouts, many of which lasted for days on end. At its peak, more than 4.5 million homes and businesses were without power. 
+
+The human cost was severe. Estimated deaths ranged from over 200 to hundreds more (depending on the source), driven by cold exposure, power loss, and related emergencies. The Texas Department of State Health Services confirmed 246 deaths which consisted of 161 males and 85 females. Their ages ranged from 1 to 102, however, the majority of people were aged 60 and older. Burst pipes, boil-water notices, and empty grocery shelves followed. The economic toll was also extreme. The total property and economic damages reached tens of billions of dollars. Freezing temperatures and power losses at treatment and pumping facilities caused hundreds of main breaks and plumbing failures. Millions of residents faced water pressure drops or boil-water notices. 
+
+A federal investigation by FERC and NERC found that the single largest cause of the generation shortfall was equipment freezing at power plants, followed closely by natural gas fuel supply problems, and that many of these failures had been flagged after a similar (smaller) cold snap in 2011 (FERC & NERC, 2021). Researchers studying the crisis have described it as a case of *cascading risk*: the gas system, the power system, and the water system all depended on each other, so a failure in one rippled into the others (Busby et al., 2021). Texas also runs its own grid that is only weakly connected to the rest of the country, which limited how much power it could import when its own supply collapsed.
+
+The bigger lesson is about preparedness. Infrastructure is designed around the weather we expect, and a changing climate is making "expected" harder to define. Whatever role climate change played in this particular cold outbreak, the 2021 crisis showed what happens when a system is not built for the extremes it might face. Tools that can quickly show *where* a disaster hit hardest, like the one in this post, can help target emergency response and future investment.
+
+
+## Data
+
+I combined three datasets: 
+
+| Data | Source | What I used it for |
+|----|----|----|
+| **Night lights** | NASA VIIRS Day/Night Band, daily product VNP46A1, via LAADS DAAC (Román et al., 2018) | Measuring how bright Houston was at night before and after the storms |
+| **Roads** | OpenStreetMap, via Geofabrik | Removing highways, whose lights can change for reasons unrelated to outages |
+| **Buildings** | OpenStreetMap, via Geofabrik | Counting residential buildings inside the blackout areas |
+
+The VIIRS sensor on the Suomi NPP satellite can detect very faint light at night, including city lights. If a neighborhood is bright one night and dark a week later, a power outage is a likely explanation. I used images from **February 7** (before the storms) and **February 16, 2021** (during the outages), because those were the clearest, least cloudy nights on either side of the event.
+
+```{r}
+#| label: setup
+#| include: false
+
+library(tidyverse)   # data wrangling
+library(sf)          # vector data
+library(stars)       # raster data
+library(here)        # file paths
+library(tmap)        # maps
+library(kableExtra)  # tables
+
+# set `freeze: auto` in _quarto.yml so the site doesn't re-run this on every render)
+
+# ---- Night lights (two tiles per date) ----
+feb07_tile1 <- read_stars(here("data", "VNP46A1",
+                "VNP46A1.A2021038.h08v05.001.2021039064328.tif"))
+feb07_tile2 <- read_stars(here("data", "VNP46A1",
+                "VNP46A1.A2021038.h08v06.001.2021039064329.tif"))
+feb16_tile1 <- read_stars(here("data", "VNP46A1",
+                "VNP46A1.A2021047.h08v05.001.2021048091106.tif"))
+feb16_tile2 <- read_stars(here("data", "VNP46A1",
+                "VNP46A1.A2021047.h08v06.001.2021048091105.tif"))
+
+night_feb07 <- st_mosaic(feb07_tile1, feb07_tile2)
+night_feb16 <- st_mosaic(feb16_tile1, feb16_tile2)
+
+# ---- Highways ----
+highways <- st_read(here("data", "gis_osm_roads_free_1.gpkg"),
+                    query = "SELECT * FROM gis_osm_roads_free_1 WHERE
+                            fclass='motorway'",
+                    quiet = TRUE)
+
+# ---- Residential buildings ----
+homes <- st_read(here("data", "gis_osm_buildings_a_free_1.gpkg"),
+                 query = "SELECT * FROM gis_osm_buildings_a_free_1
+                          WHERE (type IS NULL AND name IS NULL)
+                          OR type IN ('residential', 'apartments', 'house',
+                          'static_caravan', 'detached')",
+                 quiet = TRUE)
+```
+
+```{r}
+#| label: analysis
+#| include: false
+
+# ---- 1. Blackout mask: drop of more than 200 nW cm-2 sr-1 ----
+change <- night_feb07 - night_feb16
+blackout_mask <- change
+blackout_mask[blackout_mask <= 200] <- NA
+blackout_mask <- st_as_sf(blackout_mask) |> st_make_valid()
+
+# ---- 2. Crop to Houston and reproject to Texas Centric Albers (EPSG:3083) ----
+houston_coords <- rbind(c(-96.5, 29), c(-96.5, 30.5), c(-94.5, 30.5),
+                        c(-94.5, 29), c(-96.5, 29))
+houston_bbox <- st_sfc(st_polygon(list(houston_coords)), crs = 4326)
+
+blackout <- st_crop(blackout_mask, houston_bbox) |>
+  st_transform(crs = 3083)
+
+# ---- 3. Remove areas within 200 m of highways ----
+highways_union <- highways |>
+  st_transform(crs = 3083) |>
+  st_buffer(dist = 200) |>
+  st_union()
+
+no_highway <- st_difference(blackout, highways_union)
+
+blackout_area_km2   <- as.numeric(sum(st_area(blackout))) / 1e6
+no_highway_area_km2 <- as.numeric(sum(st_area(no_highway))) / 1e6
+
+# ---- 4. Homes inside the blackout areas ----
+homes <- st_transform(homes, crs = 3083)
+homes_filtered <- st_filter(homes, no_highway)
+
+n_homes <- nrow(homes)
+n_lost <- nrow(homes_filtered)
+pct_lost <- round(n_lost / n_homes * 100, 1)
+```
+
+
+## Approach
+
+The workflow has four steps: 
+
+1. **Stitch the satellite images together.** Houston sits on the border between two VIIRS tiles, so I merged for each date into a single image.  
+2. **Find where the lights went out.** I subtracted the February 16th brightness from the February 7th brightness. Anywhere the light was dropped by more than 200 nW cm$^{-2}$ sr$^{-1}$ (a unit of radiance, essentially "how much light per area") was flagged as a likely blackout.
+3. **Remove the highways.** Highway lighting and traffic lights can dim for reasons that have nothing to do with home power, like fewer people driving during a snowstorm. I removed everything within 200 meters of a highway so those changes shouldn't be mistaken for a blackout. 
+4. **Count the homes.** Finally, I overlaid OpenStreetMap building footprints and counted residential buildings that fell inside the remaining blackout areas.
+
+All of the area and distance calculations were done Texas Centric Albers Equal Area projection (EPSG:3083), which keeps area measurements consistent across Texas.
+
+
+## Results
+
+### Houston Before and After
+
+The first thing to look at is the raw satellite data. Both maps use the same color scale, so a change in color is a real change in brightness.
+
+```{r}
+#| label: fig-night-lights
+#| fig-cap: "Night light intensity over the Houston area before (Feb 7) and during (Feb 16) the 2021 blackouts. Both maps share the same color breaks."
+#| fig-width: 11
+#| fig-height: 5.5
+
+feb07_houston <- st_crop(night_feb07, houston_bbox)
+feb16_houston <- st_crop(night_feb16, houston_bbox)
+
+light_breaks <- c(0, 50, 100, 200, 500, 1000, Inf)
+
+light_map <- function(r, title) {
+  tm_shape(r) +
+    tm_raster(col.scale = tm_scale_intervals(breaks = light_breaks,
+                                             values = "viridis"),
+              col.legend = tm_legend(title = "Night light intensity\n(nW cm⁻² sr⁻¹)")) +
+    tm_title(title) +
+    tm_scalebar(position = c("left", "bottom")) +
+    tm_compass(position = c("right", "top"))
+}
+
+tmap_arrange(
+  light_map(feb07_houston, "Before the storms: Feb 7, 2021"),
+  light_map(feb16_houston, "During the blackouts: Feb 16, 2021"),
+  nrow = 1
+)
+```
+
+On February 7, central Houston and its highway network glow bright and continuous. By February 16, large parts of the central and western city have dropped into darker classes and the highway grid is much harder to pick out. A few places actually look *brighter* after the storm. That's most likely an artifact: snow on the ground reflects more light, and moonlight and atmospheric conditions differ between the two nights. This is one reason I only counted large drops in brightness as blackouts.
+
+
+### Where Homes Lost Power
+
+```{r}
+#| label: fig-homes
+#| fig-cap: "Residential buildings (red) inside blackout areas (gray). Blackout areas are places where night light dropped by more than 200 nW cm⁻² sr⁻¹, excluding land within 200 m of a highway."
+#| fig-width: 8
+#| fig-height: 7
+
+houston_bbox_3083 <- st_transform(houston_bbox, crs = 3083)
+
+tm_shape(houston_bbox_3083) +
+  tm_borders(col = "grey40") +
+  tm_shape(no_highway) +
+  tm_polygons(fill = "grey80", col = "grey80") +
+  tm_shape(homes_filtered) +
+  tm_polygons(fill = "firebrick", col = "firebrick") +
+  tm_add_legend(type = "polygons",
+                labels = c("Blackout area (excluding highways)",
+                           "Homes that lost power"),
+                fill = c("grey80", "firebrick")) +
+  tm_title("Houston homes that lost power, February 2021") +
+  tm_scalebar(position = c("left", "bottom")) +
+  tm_compass(position = c("right", "top"))
+```
+
+This map shows residential buildings (red) located within blackout areas (gray), where night light intensity dropped by more than 200 nW cm$^{-2}$ sr$^{-1}$ and that are more than 200 m from a highway. Homes that lost power are concentrated in the central and western parts of Houston, with smaller clusters scattered throughout the surrounding metro area. The bounding box appears slightly tilted because the data were reprojected to the Texas Centric Albers Equal Area projection (EPSG:3083).
+
+
+### How Many Homes?
+
+```{r}
+#| label: tbl-homes
+#| tbl-cap: "Estimated Houston-area homes that lost power, February 2021"
+
+tibble(`Residential buildings in study area` = n_homes,
+       `Inside blackout areas` = n_lost,
+       `Percent` = paste0(pct_lost, "%")) |>
+  kable(format.args = list(big.mark = ",")) |>
+  kable_styling(full_width = FALSE)
+```
+
+An estimated 157,408 homes in the Houston metropolitan area lost power as a result of the February 2021 winter storms, which is about 33% of the 475,941 homes in the dataset. Roughly one in three residential buildings sat inside an area that lost power. Removing the highway buffer shrank the blackout area from about `r format(round(blackout_area_km2), big.mark = ",")` km² to `r format(round(no_highway_area_km2), big.mark = ",")` km², so the highway step mattered: without it, the estimate would have been inflated by changes in road lighting.
+
+
+## Caveats
+
+Satellite night lights turned out to be a powerful, fast way to see the footprint of the blackout. With freely available data and open-source tools, I could map outages across an entire metro area without relying on utility records, which can be slow to release or not broken down by neighborhood.
+
+That said, this estimate comes with real caveats:
+
+- **The cutoffs are judgment calls.** The 200 nW cm$^{-2}$ sr$^{-1}$ threshold and the 200 m highway buffer are reasonable, but not the only choices. A lower threshold would catch more partial outages; a higher one would be more conservative. The estimate should be read as a ballpark, not an exact count.
+- **Two nights is a snapshot.** Rolling blackouts switched on and off. Comparing just two dates misses homes that lost power on other days, and may catch some that were only briefly dark.
+- **Clouds, snow, and moonlight affect the signal.** Some cells in the raw difference image had extreme values from missing data, and snow cover can brighten an area even if it lost power.
+- **Dark places can't get darker.** Rural areas or neighborhoods that were already dim at night can't show a large drop, so outages there are likely undercounted.
+- **OpenStreetMap is incomplete.** Building tags are crowd-sourced. Some buildings counted as homes may not be residential, and some homes may be missing entirely. Each building also counts as one "home," whether it's a single-family house or a large apartment complex.
+
+
+## Next Steps
+
+The most important question this analysis doesn't answer yet is **who** lost power. Pairing the blackout map with U.S. Census data on income, race, or age at the census tract level would show whether some communities were hit harder or longer than others. I'd also like to use more nights of imagery to estimate outage *duration*, not just whether an area went dark, and to test how sensitive the final number is to different thresholds and buffer sizes.
+
+As extreme weather events become more frequent and less predictable, being able to map their impacts quickly and openly is going to matter more and more. The night sky turned out to be a surprisingly good place to look.
+
+
+## Code *
+
+The full analysis, including data processing and checks, is on GitHub: [link to your repo here](https://github.com/).
+
+
+## References
+
+- Busby, J. W., Baker, K., Bazilian, M. D., Gilbert, A. Q., Grubert, E., Rai, V., Rhodes, J. D., Shidore, S., Smith, C. A., & Webber, M. E. (2021). Cascading risks: Understanding the 2021 winter blackout in Texas. *Energy Research & Social Science, 77*, 102106. <https://doi.org/10.1016/j.erss.2021.102106>
+- FERC, NERC, and Regional Entity Staff. (2021). *The February 2021 cold weather outages in Texas and the South Central United States.* Federal Energy Regulatory Commission. <https://www.ferc.gov/media/february-2021-cold-weather-outages-texas-and-south-central-united-states-ferc-nerc-and>
+- Román, M. O., Wang, Z., Sun, Q., Kalb, V., Miller, S. D., Molthan, A., et al. (2018). NASA's Black Marble nighttime lights product suite. *Remote Sensing of Environment, 210*, 113–143. <https://doi.org/10.1016/j.rse.2018.03.008>
+- Román, M. O., Wang, Z., Shrestha, R., Yao, T., & Kalb, V. (2019). *VIIRS/NPP Daily Gridded Day Night Band 15 arc-second Linear Lat Lon Grid Night (VNP46A1), Version 1* \[Dataset\]. NASA LAADS DAAC. <https://doi.org/10.5067/VIIRS/VNP46A1.001>
+- OpenStreetMap contributors. (2021). *OpenStreetMap data for Texas* \[Dataset\]. Geofabrik. <https://download.geofabrik.de/>
+- Texas Department of State Health Services. (2021). *February 2021 Winter Storm-Related Deaths – Texas.*
+- EDS 223: Geospatial Analysis & Remote Sensing, Homework 4. UC Santa Barbara, Bren School.
