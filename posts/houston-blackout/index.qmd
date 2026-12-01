@@ -246,7 +246,7 @@ As extreme weather events become more frequent and less predictable, being able 
 
 ## Code *
 
-The full analysis, including data processing and checks, is on GitHub: [link to your repo here](https://github.com/).
+The full analysis, including data processing and checks, is on GitHub: [EDS 223 HW 4](https://github.com/kailani-boop/eds223-hw4).
 
 
 ## References
