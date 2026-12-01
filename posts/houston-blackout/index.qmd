@@ -29,7 +29,7 @@ Outage numbers from utilities tell us *how many* customers lost power, but not a
 
 ## Why This Matters
 
-The Great Texas Freeze consisted of three back-to-back storms from February 10th to the 20th of 2021. The storms brought heavy snow, sleet, and freezing rain. With these dangerous conditions, it led to widespread closures and accidents on a lot of the roads. Many counties experienced the coldest weather they've had in 70+ years. Demand on the power grid spiked as people tried to stay warm, while power plants, natural gas wells, and pipelines froze and went offline. Texas hasn't experienced this before, so these facilities weren't equipped with sufficient winterization. To keep the whole grid from collapsing, the Electric Reliability Council of Texas (ERCOT) ordered rolling blackouts, many of which lasted for days on end. At its peak, more than 4.5 million homes and businesses were without power. 
+The Great Texas Freeze consisted of three back-to-back storms from February 10th to the 20th of 2021. The storms brought heavy snow, sleet, and freezing rain. With these dangerous conditions, it led to widespread closures and accidents on a lot of the roads. Many counties experienced the coldest weather they've had in 70+ years. Demand on the power grid spiked as people tried to stay warm, while power plants, natural gas wells, and pipelines froze and went offline. Texas rarely gets this cold, so these facilities weren't equipped with sufficient winterization. To keep the whole grid from collapsing, the Electric Reliability Council of Texas (ERCOT) ordered rolling blackouts, many of which lasted for days on end. At its peak, more than 4.5 million homes and businesses were without power. 
 
 The human cost was severe. Estimated deaths ranged from over 200 to hundreds more (depending on the source), driven by cold exposure, power loss, and related emergencies. The Texas Department of State Health Services confirmed 246 deaths which consisted of 161 males and 85 females. Their ages ranged from 1 to 102, however, the majority of people were aged 60 and older. Burst pipes, boil-water notices, and empty grocery shelves followed. The economic toll was also extreme. The total property and economic damages reached tens of billions of dollars. Freezing temperatures and power losses at treatment and pumping facilities caused hundreds of main breaks and plumbing failures. Millions of residents faced water pressure drops or boil-water notices. 
 
@@ -134,12 +134,12 @@ pct_lost <- round(n_lost / n_homes * 100, 1)
 
 The workflow has four steps: 
 
-1. **Stitch the satellite images together.** Houston sits on the border between two VIIRS tiles, so I merged for each date into a single image.  
-2. **Find where the lights went out.** I subtracted the February 16th brightness from the February 7th brightness. Anywhere the light was dropped by more than 200 nW cm$^{-2}$ sr$^{-1}$ (a unit of radiance, essentially "how much light per area") was flagged as a likely blackout.
-3. **Remove the highways.** Highway lighting and traffic lights can dim for reasons that have nothing to do with home power, like fewer people driving during a snowstorm. I removed everything within 200 meters of a highway so those changes shouldn't be mistaken for a blackout. 
+1. **Stitch the satellite images together.** Houston sits on the border between two VIIRS tiles, so I merged the tiles for each date into a single image.  
+2. **Find where the lights went out.** I subtracted the February 16th brightness from the February 7th brightness. Anywhere the light dropped by more than 200 nW cm$^{-2}$ sr$^{-1}$ (a unit of radiance, essentially "how much light per area") was flagged as a likely blackout.
+3. **Remove the highways.** Highway lighting and traffic lights can dim for reasons that have nothing to do with home power, like fewer people driving during a snowstorm. I removed everything within 200 meters of a highway so those changes wouldn't be mistaken for a blackout. 
 4. **Count the homes.** Finally, I overlaid OpenStreetMap building footprints and counted residential buildings that fell inside the remaining blackout areas.
 
-All of the area and distance calculations were done Texas Centric Albers Equal Area projection (EPSG:3083), which keeps area measurements consistent across Texas.
+All of the area and distance calculations were done in the Texas Centric Albers Equal Area projection (EPSG:3083), which keeps area measurements consistent across Texas.
 
 
 ## Results
