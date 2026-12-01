@@ -2,12 +2,6 @@
 title: "Kailani Latimer"
 ---
 
-Edits: 
-
-- Who you are: MEDS student at Bren, UCSB
-- What you're interested in (spatial data, climate, energy, oceans, whatever's true for you)
-- Optional: something personal, like where you're from or what got you into environmental work
-
 Kailani Latimer graduated from UC Santa Barbara with a bachelor's degree, double majoring in Environmental Studies and Statistics and Data Science. Her long-standing connection to the outdoors led to an interest in environmental conservation, while her undergraduate studies introduced her to the ways data can be used to better understand environmental systems. Through her coursework, Kailani gained experience in statistical analysis, GIS, data visualization, and programming in R and Python. Her projects included analyzing several years of NOAA buoy data to model ocean wave conditions, mapping wildfire vulnerability across the Sierra Nevada using GIS, and independently collecting and analyzing data to investigate factors influencing wave quality at a local surf break. Outside the classroom, Kailani worked as a Snowy Plover Docent Intern at Coal Oil Point Natural Reserve, where she supported coastal conservation, public education, and habitat monitoring. Now pursuing a Master of Environmental Data Science at the Bren School, she hopes to continue integrating environmental science and quantitative analysis to support conservation, ecological monitoring, environmental management, and sustainability. Her connection to the environment extends beyond her professional interests; in her free time, she enjoys surfing, hiking, camping, snowboarding, rock climbing, and playing ultimate frisbee.
 
 Check out my [blog](blog.qmd) to see some of my projects.
