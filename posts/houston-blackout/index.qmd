@@ -7,7 +7,7 @@ author:
     affiliation: MEDS, UC Santa Barbara
 date: 2026-12-02
 categories: [R, Remote Sensing, Geospatial, Energy, MEDS]
-# image: preview.png   # optional: save one of the maps as a thumbnail for your blog listing
+image: preview.png
 format:
   html:
     toc: true
@@ -175,6 +175,12 @@ tmap_arrange(
   light_map(feb16_houston, "During the blackouts: Feb 16, 2021"),
   nrow = 1
 )
+
+tmap_save(tmap_arrange(
+  light_map(feb07_houston, "Before: Feb 7, 2021"),
+  light_map(feb16_houston, "During: Feb 16, 2021"),
+  nrow = 1),
+  filename = "preview.png", width = 10, height = 5)
 ```
 
 On February 7, central Houston and its highway network glow bright and continuous. By February 16, large parts of the central and western city have dropped into darker classes and the highway grid is much harder to pick out. A few places actually look *brighter* after the storm. That's most likely an artifact: snow on the ground reflects more light, and moonlight and atmospheric conditions differ between the two nights. This is one reason I only counted large drops in brightness as blackouts.

@@ -1,10 +1,39 @@
 ---
 title: "About"
+about:
+  template: trestles
+  # image: headshot.jpg   # optional: add a photo to the main folder
+  links:
+    - icon: github
+      href: https://github.com/kailani-boop
+    - icon: linkedin
+      href: https://www.linkedin.com/in/YOUR-LINK
+    - icon: envelope
+      href: mailto:YOUR-EMAIL
 ---
 
-Edits:
+I, Kailani Latimer graduated from UC Santa Barbara with a bachelor's degree, double majoring in Environmental Studies and Statistics and Data Science. My long-standing connection to the outdoors led to an interest in environmental conservation, while my undergraduate studies introduced me to the ways data can be used to better understand environmental systems. Through my coursework, I gained experience in statistical analysis, GIS, data visualization, and programming in R and Python. My projects included analyzing several years of NOAA buoy data to model ocean wave conditions, mapping wildfire vulnerability across the Sierra Nevada using GIS, and independently collecting and analyzing data to investigate factors influencing wave quality at a local surf break. Outside the classroom, I worked as a Snowy Plover Docent Intern at Coal Oil Point Natural Reserve, where I supported coastal conservation, public education, and habitat monitoring. Now pursuing a Master of Environmental Data Science at the Bren School, I hope to continue integrating environmental science and quantitative analysis to support conservation, ecological monitoring, environmental management, and sustainability. My connection to the environment extends beyond my professional interests; in my free time, I enjoy surfing, hiking, camping, snowboarding, rock climbing, and playing ultimate frisbee.
 
-- Education (MEDS, undergrad school and major)
-- Skills (R, spatial analysis, remote sensing, Git)
-- Interests or the kind of work you want
-- Contact info or LinkedIn, if you want
+## Education
+
+**Master of Environmental Data Science (MEDS)** | Bren School, UC Santa Barbara | Expected June 2027
+
+**B.A. Environmental Studies and Statistics & Data Science** | UC Santa Barbara | June 2026
+
+## Skills
+
+- **Programming:** R (tidyverse, ggplot2, sf, terra, tmap), Python (pandas, matplotlib)
+- **Tools:** ArcGIS Pro, Quarto, Git/GitHub, Positron, Jupyter
+- **Methods:** Spatial analysis, remote sensing, statistical modeling, time series, machine learning, data visualization
+
+## Selected Projects
+
+- **Houston blackout mapping:** satellite night lights + OpenStreetMap ([blog post](posts/houston-blackout/index.qmd))
+- **Wildfire vulnerability in the Sierra Nevada:** weighted multi-criteria GIS analysis in ArcGIS Pro
+- **Ocean wave forecasting:** SARIMA models on six years of NOAA buoy data
+- **2024 election classification:** ML models on county-level outcomes
+
+## Experience
+
+- **Snowy Plover Docent Intern**, Coal Oil Point Natural Reserve (2026)
+- **Team Captain**, UCSB Women's Ultimate Frisbee (2026–2027)
