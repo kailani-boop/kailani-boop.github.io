@@ -1,0 +1,5 @@
+- title: "Bluff Retreat from Ellwood to Goleta Beach: Does Development Matter?"
+  description: "Do developed stretches of the Isla Vista coastline erode faster than undeveloped ones? A gamma GLM on USGS cliff retreat data."
+  date: 2026-11-29
+  categories: [R, Statistics, Coastal]
+  path: https://kailani-boop.github.io/iv-bluff-erosion/reports/iv_bluffs.html

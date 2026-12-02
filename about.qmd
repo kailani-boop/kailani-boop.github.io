@@ -27,6 +27,7 @@ I graduated from UC Santa Barbara with a bachelor's degree, double majoring in E
 ## Selected Projects
 
 - **Houston blackout mapping:** satellite night lights + OpenStreetMap ([blog post](posts/houston-blackout/index.qmd))
+- **Bluff retreat from Ellwood to Goleta Beach:** Compared historical bluff retreat rates between developed and undeveloped coastline near Isla Vista using USGS CoSMoS data and a gamma GLM ([blog post](https://kailani-boop.github.io/iv-bluff-erosion/reports/iv_bluffs.html))
 - **Wildfire vulnerability in the Sierra Nevada:** weighted multi-criteria GIS analysis in ArcGIS Pro
 - **Ocean wave forecasting:** SARIMA models on six years of NOAA buoy data
 - **2024 election classification:** ML models on county-level outcomes
