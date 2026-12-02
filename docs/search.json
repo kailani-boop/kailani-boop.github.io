@@ -4,7 +4,7 @@
     "href": "blog.html",
     "title": "Blog",
     "section": "",
-    "text": "Lights Out in Houston\n\n\nUsing satellite night lights to estimate how many homes lost power in the February 2021 Texas winter storms\n\n\n\nR\n\nRemote Sensing\n\nGeospatial\n\nEnergy\n\nMEDS\n\n\n\nA remote sensing look at the 2021 Texas power crisis: comparing VIIRS night light imagery before and after the storms to map blackouts across the Houston metro area.\n\n\n\n\n\nDec 2, 2026\n\n\nKailani Latimer\n\n\n\n\n\nNo matching items"
+    "text": "Lights Out in Houston\n\n\nUsing satellite night lights to estimate how many homes lost power in the February 2021 Texas winter storms\n\n\n\nR\n\nRemote Sensing\n\nGeospatial\n\nEnergy\n\nMEDS\n\n\n\nA remote sensing look at the 2021 Texas power crisis: comparing VIIRS night light imagery before and after the storms to map blackouts across the Houston metro area.\n\n\n\n\n\nDec 2, 2026\n\n\nKailani Latimer\n\n\n\n\n\n\n\n\n\n\nBluff Retreat from Ellwood to Goleta Beach: Does Development Matter?\n\n\n\n\n\n\nR\n\nStatistics\n\nCoastal\n\n\n\nDo developed stretches of the Isla Vista coastline erode faster than undeveloped ones? A gamma GLM on USGS cliff retreat data.\n\n\n\n\n\nNov 29, 2026\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "index.html",
@@ -109,7 +109,7 @@
     "href": "about.html#selected-projects",
     "title": "About",
     "section": "Selected Projects",
-    "text": "Selected Projects\n\nHouston blackout mapping: satellite night lights + OpenStreetMap (blog post)\nWildfire vulnerability in the Sierra Nevada: weighted multi-criteria GIS analysis in ArcGIS Pro\nOcean wave forecasting: SARIMA models on six years of NOAA buoy data\n2024 election classification: ML models on county-level outcomes"
+    "text": "Selected Projects\n\nHouston blackout mapping: satellite night lights + OpenStreetMap (blog post)\nBluff retreat from Ellwood to Goleta Beach: Compared historical bluff retreat rates between developed and undeveloped coastline near Isla Vista using USGS CoSMoS data and a gamma GLM (blog post)\nWildfire vulnerability in the Sierra Nevada: weighted multi-criteria GIS analysis in ArcGIS Pro\nOcean wave forecasting: SARIMA models on six years of NOAA buoy data\n2024 election classification: ML models on county-level outcomes"
   },
   {
     "objectID": "about.html#experience",
