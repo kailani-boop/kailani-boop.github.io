@@ -1,0 +1,220 @@
+---
+title: "Before and After the Flames: Mapping the Eaton and Palisades Fires with Python"
+description: "Using Landsat false color imagery and land cover data to see where the January 2025 Los Angeles fires burned and what was on the ground before they did."
+author: "Kailani Latimer"
+date: 2026-12-02
+categories: [Python, Geospatial, Remote Sensing, MEDS]
+image: preview.png
+jupyter: eds220-env
+format:
+  html:
+    code-fold: false
+    toc: true
+execute:
+  warning: false
+  message: false
+  freeze: auto
+---
+
+This post walks through the highlights of my analysis. The full notebooks, including data exploration and checks at each step, are available in my [GitHub repository](https://github.com/kailani-boop/eaton-palisades-fires-analysis).
+
+
+## About
+
+In January 2025, two wildfires broke out in Los Angeles County within a day of each other. The Palisades Fire started on January 7 in the Santa Monica Mountains above Pacific Palisades, and the Eaton Fire started on January 8 in the foothills of the San Gabriel Mountains above Altadena. Driven by strong Santa Ana winds, the Palisades Fire burned about 23,400 acres and the Eaton Fire about 14,000 acres, destroying thousands of homes and making them among the most destructive wildfires in California's history. 
+
+Both fires burned along the wildland-urban interface, where hillsides of chaparral and trees meet neighborhoods. In this post, I use two datasets to look at the fires from two angles: 
+
+1. **Where did the fires leave scars on the landscape?** Using Landsat satellite imagery from about six weeks after the fires, I create a false color image that makes burned areas stand out from healthy vegetation. 
+2. **What was on the ground before the fires?** Using a land cover map from before the fires, I calculate how much of each fire perimeter was rangeland, trees, and built area.
+
+
+![False color image of the Palisades and Eaton fire scars, February 2025. Burned areas appear reddish-brown and healthy vegetation appears green.](preview.png)
+
+
+## Highlights
+
+- Restoring the CRS of a Landsat NetCDF file with `rioxarray` and building a SWIR/NIR/red false color composite with `xarray` to make burn scars stand out
+- Searching the Microsoft Planetary Computer STAC catalog with `pystac_client`, and clipping a land cover raster of about 5 billion pixels to each fire perimeter efficiently with `rioxarray`
+- Checking CRSs before calculating areas: Web Mercator inflates both fires' areas by almost 50% compared to UTM zone 11N
+- Calculating the area and percentage of each land cover class with `numpy` and `pandas`, and visualizing categorical rasters and results with `matplotlib`
+
+
+## Data
+
+- **Landsat 8 imagery:** A clipped subset of Landsat 8 Collection 2 Level-2 surface reflectace data from February 23, 2025, containing teh red, green, blue, near-infrared (NIR), and shortwave infrared (SWIR) bands at 30 m resolution. It was originally accessed through the Microsoft Planetary Computer and shared through the EDS 220 course. 
+- **Fire perimeters:** Dissolved perimeters of the Eaton and Palisades fires as of January 21, 2025, from the LA County Enterprise GIS "Palisades and Eaton Dissolved Fire Perimeters (2025)" dataset, sourced from CAL FIRE. Each perimeter is made of several polygons. 
+- **Land cover:** The 10m Annual Land Use Land Cover (9-class) V2 maps from Impact Observatory, Microsoft, and Esri, produced from Sentinel-2 imagery. This categorical raster has 10 m $\times$ 10 m pixels, where each pixel value is a code for a land cover class such as water, trees, built area, or rangeland. I use the 2023 map, the most recent one before the fires, accessed through the Microsoft Planetary Computer STAC catalog. 
+- **Land cover class labels:** A table made by the EDS 220 course with the code, name, and official color of each land cover class. 
+
+
+## Setup
+
+```{python}
+import os
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import matplotlib.patches as mpatches
+
+import geopandas as gpd
+import xarray as xr
+import rioxarray as rioxr
+
+import pystac_client
+import planetary_computer
+```
+
+Both analyses use the fire perimeters, so I load them once at the start:
+
+```{python}
+# Load fire perimeters
+eaton = gpd.read_file(os.path.join('..', '..', 
+                        'data', 'eaton-palisades-fire', 'Eaton_Perimeter_20250121', 'Eaton_Perimeter_20250121.shp'))
+pali = gpd.read_file(os.path.join('..', '..', 
+                        'data', 'eaton-palisades-fire', 'Palisades_Perimeter_20250121',
+                        'Palisades_Perimeter_20250121.shp'))
+```
+
+
+## Analysis 1: Fire Scars Through False Color
+
+### Restoring Geospatial Information
+
+The Landsat data is stored as a NetCDF file, which I open as an `xarray.Dataset`. The file includes its CRS (WGS 84 / UTM zone 11N) in a `spatial_ref` variable, but only as a plain attribute, so `rioxarray` doesn't recognize it and `landsat.rio.crs` returns `None`. I restore it with `rio.write_crs`:
+
+```{python}
+# Load the Landsat scene and restore its CRS from the spatial_ref variable
+landsat = xr.open_dataset(os.path.join('..', '..', 'data',
+                            'eaton-palisades-fire', 
+                            'landsat8-2025-02-23-palisades-eaton.nc'))
+landsat = landsat.rio.write_crs(landsat.spatial_ref.crs_wkt)
+print(landsat.rio.crs)
+```
+
+
+### True Color vs False Color
+
+A true color image shows the red, green, and blue bands as we would see them. A false color image assigns other bands to the display's red, green, and blue channels. Here, I use shortwave infrared, near-infrared, and red. Healthy vegetation reflects strongly in near-infrared, so it appears bright green, while burned land reflects more shortwave infrared and less near-infrared, so it appears reddish-brown. 
+
+Two mixes make both images display correctly. The reflectance values are much larger than the 0-1 range `imshow` expects, so `robust = True` scales the colors using the 2nd-98th percentiles of the data. Some bands also contain `NaN` values, which I fill with 0. 
+
+```{python}
+#| fig-cap: "Landsat 8 imagery of the Los Angeles area on February 23, 2025, shown in true color (top) and false color (bottom)."
+fig, axes = plt.subplots(2, 1, figsize=(12, 13))
+
+# True color: red, green, blue
+landsat[['red', 'green', 'blue']].fillna(0).to_dataarray().plot.imshow(ax=axes[0], robust=True)
+axes[0].set_title('True color (red, green, blue)')
+
+# False color: shortwave infrared, near-infrared, red
+landsat[['swir22', 'nir08', 'red']].fillna(0).to_dataarray().plot.imshow(ax=axes[1], robust=True)
+axes[1].set_title('False color (SWIR, NIR, red)')
+
+for ax in axes:
+    ax.axis('off')
+
+plt.tight_layout()
+plt.show()
+```
+
+
+In the true color image, the burned hillsides are hard to tell apart from the dry landscape around them. In the false color image, they stand out clearly as reddish-brown patches. 
+
+
+### Mapping The Fire Scars
+
+To map the fire perimeters over the false color image, I first reproject them to the Landsat CRS so the two layers line up: 
+
+```{python}
+#| fig-cap: "False color image (SWIR, NIR, red) of the Los Angeles area on February 23, 2025, with the Eaton (white) and Palisades (black) fire perimeters."
+# Reproject fire perimeters to match the Landsat CRS (UTM zone 11N)
+eaton_utm = eaton.to_crs(landsat.rio.crs)
+pali_utm = pali.to_crs(landsat.rio.crs)
+
+fig, ax = plt.subplots(figsize=(14, 8))
+
+# False color image
+landsat[['swir22', 'nir08', 'red']].fillna(0).to_dataarray().plot.imshow(ax=ax, robust=True)
+
+# Fire perimeter outlines
+eaton_utm.boundary.plot(ax=ax, color='white', linewidth=1.5, label='Eaton Fire perimeter')
+pali_utm.boundary.plot(ax=ax, color='black', linewidth=1.5, label='Palisades Fire perimeter')
+
+# Label each fire above its perimeter
+for fire, name, color in [(eaton_utm, 'Eaton Fire', 'white'), (pali_utm, 'Palisades Fire', 'black')]:
+    minx, miny, maxx, maxy = fire.total_bounds
+    ax.text((minx + maxx) / 2, maxy + 1000, name, color=color,
+            fontsize=12, fontweight='bold', ha='center')
+
+ax.legend(loc='lower right')
+ax.set_title('False Color Image (SWIR/NIR/Red) of the Palisades and Eaton Fire Scars, Feb 2025')
+ax.axis('off')
+plt.show()
+```
+
+The reddish-brown burn scars line up closely with both fire perimeters, while the ubnurned vegetation around them appears bright green. Water absorbs these wavelengths and appears black, and urban areas appear gray. Parts of each perimeter that overlap neighborhoods also appear gray instead of reddish-brown, since burned buildings and pavement don't reflect light the way burned vegetation does. This raises the next question: how much of each perimeter was neighborhoods, and how much was vegetation?
+
+
+
+## Analysis 2: Land Cover Within The Fire Perimeters
+
+### Finding The Land Cover Map
+
+I search the Microsoft Planetary Computer STAC catalog for the 2023 land cover map over both fires. STAC searches need the bounding box in EPSG:4326 (latitude and longitude), so I reproject both perimeters and take their combined bounds. The search returns two maps, because the 2022 map ends on January 1, 2023 and also matches the date, so I keep the one that starts in 2023. 
+
+```{python}
+# Bounding box around both fires in EPSG:4326, as required by the STAC search
+fires_bbox = list(pd.concat([eaton.to_crs('epsg:4326'), pali.to_crs('epsg:4326')])
+                  .total_bounds)
+
+# Search the MPC catalog for the 2023 land cover map
+catalog = pystac_client.Client.open(
+    "https://planetarycomputer.microsoft.com/api/stac/v1",
+    modifier=planetary_computer.sign_inplace,
+)
+items = catalog.search(collections=['io-lulc-annual-v02'],
+                       bbox=fires_bbox,
+                       datetime='2023').item_collection()
+
+# Keep the 2023 map, open it, and drop the length-1 band dimension
+item = [i for i in items if i.properties['start_datetime'].startswith('2023')][0]
+lulc = rioxr.open_rasterio(item.assets['data'].href).squeeze('band', drop=True)
+print(item.id, dict(lulc.sizes), lulc.rio.crs)
+```
+
+The raster covers a huge area (almost 90,000 $\times$ 57,000 pixels) and is in UTM zone 11N, the same CRS I reprojected the perimeters to for the Landsat map. 
+
+
+### Clipping The Raster to Each Fire
+
+To clip a polygon, `rio.clip()` builds a mask with one value per pixel of the raster it receives, which is slow for 5 billion pixels. So, I clip in two steps: first to each perimeter's bounding box wih `rio.clip_box()`, which only selects rows and columns, then to the detailed perimeter. 
+
+```{python}
+# Check that the perimeters and the land cover raster share a CRS
+assert eaton_utm.crs == lulc.rio.crs and pali_utm.crs == lulc.rio.crs
+
+# Clip to each perimeter's bounding box first, then to the detailed perimeter
+eaton_lulc = lulc.rio.clip_box(*eaton_utm.total_bounds).rio.clip(eaton_utm.geometry)
+pali_lulc = lulc.rio.clip_box(*pali_utm.total_bounds).rio.clip(pali_utm.geometry)
+```
+
+
+### Checking The CRS Before Calculating Areas
+
+Before calculating any areas, I need a CRS that doesn't distort them in this region. The raster is in UTM zone 11N, a projected CRS in meters with 10 m pixels, so each pixel covers 100 $m^2$ and I can get areas by counting pixels. The original fire perimeters, however, are in Web Mercator (EPSG:3857), the projection used by web maps. It is also projected and in meters, so `.area` happily returns an answer, but it stretches areas more and more the farther you are from the equator: 
+
+```{python}
+# Compare each perimeter's area in Web Mercator and in UTM zone 11N
+for name, fire, fire_utm in [('Eaton', eaton, eaton_utm), ('Palisades', pali, pali_utm)]:
+    print(f'{name}: {fire.area.sum() / 1000**2:.1f} km² in Web Mercator, '
+          f'{fire_utm.area.sum() / 1000**2:.1f} km² in UTM 11N')
+```
+
+At the latitude of Los Angeles, Web Mercator makes both fires almost 50% larger, without any warning. All the areas below are calculated to UTM. 
+
+
+### Mapping Land Cover in Both Fires
+
+Land cover is categorical data: each number is a label for a class, not a measurement. So instead of a continuous colorbar, I plot each class with its official color and add a legend. The class codes, names, and colors come from the labels table. 
