@@ -42,7 +42,7 @@ Both fires burned along the wildland-urban interface, where hillsides of chaparr
 
 ## Data
 
-- **Landsat 8 imagery:** A clipped subset of Landsat 8 Collection 2 Level-2 surface reflectace data from February 23, 2025, containing teh red, green, blue, near-infrared (NIR), and shortwave infrared (SWIR) bands at 30 m resolution. It was originally accessed through the Microsoft Planetary Computer and shared through the EDS 220 course. 
+- **Landsat 8 imagery:** A clipped subset of Landsat 8 Collection 2 Level-2 surface reflectance data from February 23, 2025, containing the red, green, blue, near-infrared (NIR), and shortwave infrared (SWIR) bands at 30 m resolution. It was originally accessed through the Microsoft Planetary Computer and shared through the EDS 220 course. 
 - **Fire perimeters:** Dissolved perimeters of the Eaton and Palisades fires as of January 21, 2025, from the LA County Enterprise GIS "Palisades and Eaton Dissolved Fire Perimeters (2025)" dataset, sourced from CAL FIRE. Each perimeter is made of several polygons. 
 - **Land cover:** The 10m Annual Land Use Land Cover (9-class) V2 maps from Impact Observatory, Microsoft, and Esri, produced from Sentinel-2 imagery. This categorical raster has 10 m $\times$ 10 m pixels, where each pixel value is a code for a land cover class such as water, trees, built area, or rangeland. I use the 2023 map, the most recent one before the fires, accessed through the Microsoft Planetary Computer STAC catalog. 
 - **Land cover class labels:** A table made by the EDS 220 course with the code, name, and official color of each land cover class. 
@@ -98,7 +98,7 @@ print(landsat.rio.crs)
 
 A true color image shows the red, green, and blue bands as we would see them. A false color image assigns other bands to the display's red, green, and blue channels. Here, I use shortwave infrared, near-infrared, and red. Healthy vegetation reflects strongly in near-infrared, so it appears bright green, while burned land reflects more shortwave infrared and less near-infrared, so it appears reddish-brown. 
 
-Two mixes make both images display correctly. The reflectance values are much larger than the 0-1 range `imshow` expects, so `robust = True` scales the colors using the 2nd-98th percentiles of the data. Some bands also contain `NaN` values, which I fill with 0. 
+Two fixes make both images display correctly. The reflectance values are much larger than the 0-1 range `imshow` expects, so `robust = True` scales the colors using the 2nd-98th percentiles of the data. Some bands also contain `NaN` values, which I fill with 0. 
 
 ```{python}
 #| fig-cap: "Landsat 8 imagery of the Los Angeles area on February 23, 2025, shown in true color (top) and false color (bottom)."
@@ -154,7 +154,7 @@ ax.axis('off')
 plt.show()
 ```
 
-The reddish-brown burn scars line up closely with both fire perimeters, while the ubnurned vegetation around them appears bright green. Water absorbs these wavelengths and appears black, and urban areas appear gray. Parts of each perimeter that overlap neighborhoods also appear gray instead of reddish-brown, since burned buildings and pavement don't reflect light the way burned vegetation does. This raises the next question: how much of each perimeter was neighborhoods, and how much was vegetation?
+The reddish-brown burn scars line up closely with both fire perimeters, while the unburned vegetation around them appears bright green. Water absorbs these wavelengths and appears black, and urban areas appear gray. Parts of each perimeter that overlap neighborhoods also appear gray instead of reddish-brown, since burned buildings and pavement don't reflect light the way burned vegetation does. This raises the next question: how much of each perimeter was neighborhoods, and how much was vegetation?
 
 
 
@@ -189,7 +189,7 @@ The raster covers a huge area (almost 90,000 $\times$ 57,000 pixels) and is in U
 
 ### Clipping The Raster to Each Fire
 
-To clip a polygon, `rio.clip()` builds a mask with one value per pixel of the raster it receives, which is slow for 5 billion pixels. So, I clip in two steps: first to each perimeter's bounding box wih `rio.clip_box()`, which only selects rows and columns, then to the detailed perimeter. 
+To clip a polygon, `rio.clip()` builds a mask with one value per pixel of the raster it receives, which is slow for 5 billion pixels. So, I clip in two steps: first to each perimeter's bounding box with `rio.clip_box()`, which only selects rows and columns, then to the detailed perimeter. 
 
 ```{python}
 # Check that the perimeters and the land cover raster share a CRS
@@ -212,7 +212,7 @@ for name, fire, fire_utm in [('Eaton', eaton, eaton_utm), ('Palisades', pali, pa
           f'{fire_utm.area.sum() / 1000**2:.1f} km² in UTM 11N')
 ```
 
-At the latitude of Los Angeles, Web Mercator makes both fires almost 50% larger, without any warning. All the areas below are calculated to UTM. 
+At the latitude of Los Angeles, Web Mercator makes both fires almost 50% larger, without any warning. All the areas below are calculated in UTM. 
 
 
 ### Mapping Land Cover in Both Fires
@@ -247,7 +247,7 @@ fig.suptitle('2023 land cover within the Eaton and Palisades fire perimeters')
 plt.show()
 ```
 
-Both perimeters are mostly rangeland, trees, and built area. In the Eaton fire, these classes form fairly distinct zones: built area along the Southern and Western edges, where the fire reached Altadena's neighborhoods, and rangeland and trees in the hills to the North. In the Palisades Fire, the three classes are more mixed together. 
+Both perimeters are mostly rangeland, trees, and built area. In the Eaton fire, these classes form fairly distinct zones: built area along the southern and western edges, where the fire reached Altadena's neighborhoods, and rangeland and trees in the hills to the north. In the Palisades Fire, the three classes are more mixed together. 
 
 
 ### Land Cover Statistics
@@ -305,7 +305,7 @@ The two fires had remarkably similar land cover. Rangeland was the largest class
 ## Takeaways
 
 - **The fires burned where wildland meets neighborhoods.** The false color image shows burn scars filling both perimeters, and the land cover data shows that about a fifth of each perimeter was built area. Both fires reached well beyond the hillsides into developed areas. 
-- **Most of the burned areas was vegetation that burns readily.** Rangeland, which lumps together grasses and shrubs such as chaparral, covered about half of each perimeter, and trees covered more than a quarter. 
+- **Most of the burned area was vegetation that burns readily.** Rangeland, which lumps together grasses and shrubs such as chaparral, covered about half of each perimeter, and trees covered more than a quarter. 
 - **Check the CRS before calculating areas.** Calculating areas in Web Mercator would have overestimated both fires by almost 50%, with no error or warning. 
 
 These results also have limitations. The land cover map is from 2023, so new construction, other fires, or vegetation regrowth could have changed the landscape before January 2025. And land cover only shows what was on the ground, not what burned or how severely. Answering those questions would take burn severity data or building damage inspections. 
