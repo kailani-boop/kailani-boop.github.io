@@ -218,3 +218,105 @@ At the latitude of Los Angeles, Web Mercator makes both fires almost 50% larger,
 ### Mapping Land Cover in Both Fires
 
 Land cover is categorical data: each number is a label for a class, not a measurement. So instead of a continuous colorbar, I plot each class with its official color and add a legend. The class codes, names, and colors come from the labels table. 
+
+```{python}
+#| fig-cap: "2023 land cover within the Eaton and Palisades fire perimeters. The two maps are drawn at different scales."
+labels = pd.read_csv(os.path.join('..', '..', 'data',
+                      'eaton-palisades-fire', 
+                      'io-lulc-9-class-labels.csv'))
+
+# Land cover classes found in either fire (excluding No Data)
+codes_present = np.union1d(np.unique(eaton_lulc), np.unique(pali_lulc))
+present = labels[labels['code'].isin(codes_present) & (labels['code'] != 0)]
+legend_entries = [mpatches.Patch(color=color, label=name)
+                  for color, name in zip(present['color'], present['class_label'])]
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 5))
+
+# Plot each fire with the official class colors
+for ax, fire_lulc, title in zip(axes, [eaton_lulc, pali_lulc], ['Eaton Fire', 'Palisades Fire']):
+    fire_lulc.plot(ax=ax,
+                   levels=list(labels['code']) + [12],
+                   colors=list(labels['color']),
+                   add_colorbar=False)
+    ax.set_title(title)
+    ax.axis('off')
+
+fig.legend(handles=legend_entries, loc='center left', bbox_to_anchor=(1, 0.5))
+fig.suptitle('2023 land cover within the Eaton and Palisades fire perimeters')
+plt.show()
+```
+
+Both perimeters are mostly rangeland, trees, and built area. In the Eaton fire, these classes form fairly distinct zones: built area along the Southern and Western edges, where the fire reached Altadena's neighborhoods, and rangeland and trees in the hills to the North. In the Palisades Fire, the three classes are more mixed together. 
+
+
+### Land Cover Statistics
+
+To compare the fires with numbers, I count the pixels in each class with `np.unique()`, add the class names, and convert the counts to areas and percentages. I do the same steps for both fires, so I write them as a function: 
+
+```{python}
+def land_cover_stats(fire_lulc, labels):
+    """Return the area (km²) and percentage of each land cover class in a clipped raster."""
+    # Count pixels per class, dropping No Data (pixels outside the perimeter)
+    codes, counts = np.unique(fire_lulc, return_counts=True)
+    pix_counts = pd.DataFrame({'code': codes, 'pixels': counts})
+    pix_counts = pix_counts[pix_counts['code'] != 0]
+
+    # Add class names and colors, then area and percentage per class
+    classes = pix_counts.merge(labels, on='code')
+    pixel_area_m2 = abs(np.prod(fire_lulc.rio.resolution()))  # 10 m x 10 m = 100 m²
+    classes['area_km2'] = classes['pixels'] * pixel_area_m2 / 1000**2
+    classes['percentage'] = classes['pixels'] / classes['pixels'].sum() * 100
+    return classes.sort_values('percentage', ascending=False)
+
+eaton_classes = land_cover_stats(eaton_lulc, labels)
+pali_classes = land_cover_stats(pali_lulc, labels)
+```
+
+As a check, the total area of the land cover pixels matches each perimeter's area in UTM to one decimal place (56.9 $km^2$ for Eaton and 97.3 $km^2$ for Palisades), which confirms the clipping and pixel counts are correct.
+
+```{python}
+#| fig-cap: "Percentage of each fire perimeter covered by each land cover class in 2023. Only classes covering more than 1% of a perimeter are shown."
+fig, axes = plt.subplots(1, 2, figsize=(11, 4), sharex=True)
+
+for ax, classes, title in zip(axes, [eaton_classes, pali_classes], ['Eaton Fire', 'Palisades Fire']):
+    # Classes covering more than 1% of the perimeter, largest at the top
+    top_classes = classes[classes['percentage'] > 1].sort_values('percentage')
+    bars = ax.barh(top_classes['class_label'], top_classes['percentage'],
+                   color=top_classes['color'], edgecolor='gray')
+
+    # Label each bar with its percentage
+    ax.bar_label(bars, fmt='%.1f%%', padding=3)
+    ax.set_title(title)
+    ax.set_xlabel('Percentage of area within fire perimeter (%)')
+
+# Extra room on the right so the labels fit
+axes[0].set_xlim(0, 60)
+
+fig.suptitle('2023 land cover within the Eaton and Palisades fire perimeters')
+plt.tight_layout()
+plt.show()
+```
+
+The two fires had remarkably similar land cover. Rangeland was the largest class in both (48.7% of the Eaton perimeter and 49.3% of the Palisades perimeter), followed by trees and built area. Built area made up a slightly larger share of the Eaton perimeter (22.9% vs. 20.9%), but because the Palisades perimeter is almost twice as large, it contained more built area overall: 20.3 $km^2$ compared to 13.0 $km^2$. Bare ground, water, and crops each covered less than 1% of either perimeter. 
+
+
+
+## Takeaways
+
+- **The fires burned where wildland meets neighborhoods.** The false color image shows burn scars filling both perimeters, and the land cover data shows that about a fifth of each perimeter was built area. Both fires reached well beyond the hillsides into developed areas. 
+- **Most of the burned areas was vegetation that burns readily.** Rangeland, which lumps together grasses and shrubs such as chaparral, covered about half of each perimeter, and trees covered more than a quarter. 
+- **Check the CRS before calculating areas.** Calculating areas in Web Mercator would have overestimated both fires by almost 50%, with no error or warning. 
+
+These results also have limitations. The land cover map is from 2023, so new construction, other fires, or vegetation regrowth could have changed the landscape before January 2025. And land cover only shows what was on the ground, not what burned or how severely. Answering those questions would take burn severity data or building damage inspections. 
+
+
+
+## References
+
+- EDS 220: Working with Environmental Datasets. Assignment 4 and Land cover statistics lesson. [https://meds-eds-220.github.io/MEDS-eds-220-course/](https://meds-eds-220.github.io/MEDS-eds-220-course/)
+- U.S. Geological Survey. (2020). *Landsat 8-9 Operational Land Imager / Thermal Infrared Sensor Level-2, Collection 2* [Dataset]. Accessed via Microsoft Planetary Computer. [https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2](https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2)
+- Impact Observatory, Microsoft, & Esri. (2023). *10m Annual Land Use Land Cover (9-class) V2* [Dataset]. Microsoft Planetary Computer. [https://planetarycomputer.microsoft.com/dataset/io-lulc-annual-v02](https://planetarycomputer.microsoft.com/dataset/io-lulc-annual-v02)
+- Microsoft Open Source, McFarland, M., Emanuele, R., Morris, D., & Augspurger, T. (2022). *microsoft/PlanetaryComputer: October 2022* (2022.10.28). Zenodo. [https://doi.org/10.5281/zenodo.7261897](https://doi.org/10.5281/zenodo.7261897)
+- Los Angeles County Enterprise GIS. (2025). *Palisades and Eaton dissolved fire perimeters (2025)* [Dataset]. Data source: CAL FIRE. Retrieved December 2, 2026, from [https://egis-lacounty.hub.arcgis.com/datasets/ad51845ea5fb4eb483bc2a7c38b2370c](https://egis-lacounty.hub.arcgis.com/datasets/ad51845ea5fb4eb483bc2a7c38b2370c)
+- Riebeek, H. (2014). *Why is that forest red and that cloud blue? How to interpret a false-color satellite image.* NASA Earth Observatory. [https://earthobservatory.nasa.gov/features/FalseColor](https://earthobservatory.nasa.gov/features/FalseColor)
