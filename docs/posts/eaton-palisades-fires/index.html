@@ -294,7 +294,7 @@ window.Quarto = {
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
 <ul>
-<li><strong>Landsat 8 imagery:</strong> A clipped subset of Landsat 8 Collection 2 Level-2 surface reflectace data from February 23, 2025, containing teh red, green, blue, near-infrared (NIR), and shortwave infrared (SWIR) bands at 30 m resolution. It was originally accessed through the Microsoft Planetary Computer and shared through the EDS 220 course.</li>
+<li><strong>Landsat 8 imagery:</strong> A clipped subset of Landsat 8 Collection 2 Level-2 surface reflectance data from February 23, 2025, containing the red, green, blue, near-infrared (NIR), and shortwave infrared (SWIR) bands at 30 m resolution. It was originally accessed through the Microsoft Planetary Computer and shared through the EDS 220 course.</li>
 <li><strong>Fire perimeters:</strong> Dissolved perimeters of the Eaton and Palisades fires as of January 21, 2025, from the LA County Enterprise GIS “Palisades and Eaton Dissolved Fire Perimeters (2025)” dataset, sourced from CAL FIRE. Each perimeter is made of several polygons.</li>
 <li><strong>Land cover:</strong> The 10m Annual Land Use Land Cover (9-class) V2 maps from Impact Observatory, Microsoft, and Esri, produced from Sentinel-2 imagery. This categorical raster has 10 m <span class="math inline">\(\times\)</span> 10 m pixels, where each pixel value is a code for a land cover class such as water, trees, built area, or rangeland. I use the 2023 map, the most recent one before the fires, accessed through the Microsoft Planetary Computer STAC catalog.</li>
 <li><strong>Land cover class labels:</strong> A table made by the EDS 220 course with the code, name, and official color of each land cover class.</li>
@@ -302,7 +302,7 @@ window.Quarto = {
 </section>
 <section id="setup" class="level2">
 <h2 class="anchored" data-anchor-id="setup">Setup</h2>
-<div id="4d744359" class="cell" data-execution_count="1">
+<div id="912720da" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -318,7 +318,7 @@ window.Quarto = {
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> planetary_computer</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Both analyses use the fire perimeters, so I load them once at the start:</p>
-<div id="f69714ec" class="cell" data-execution_count="2">
+<div id="72972a60" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load fire perimeters</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>eaton <span class="op">=</span> gpd.read_file(os.path.join(<span class="st">'..'</span>, <span class="st">'..'</span>, </span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                        <span class="st">'data'</span>, <span class="st">'eaton-palisades-fire'</span>, <span class="st">'Eaton_Perimeter_20250121'</span>, <span class="st">'Eaton_Perimeter_20250121.shp'</span>))</span>
@@ -332,7 +332,7 @@ window.Quarto = {
 <section id="restoring-geospatial-information" class="level3">
 <h3 class="anchored" data-anchor-id="restoring-geospatial-information">Restoring Geospatial Information</h3>
 <p>The Landsat data is stored as a NetCDF file, which I open as an <code>xarray.Dataset</code>. The file includes its CRS (WGS 84 / UTM zone 11N) in a <code>spatial_ref</code> variable, but only as a plain attribute, so <code>rioxarray</code> doesn’t recognize it and <code>landsat.rio.crs</code> returns <code>None</code>. I restore it with <code>rio.write_crs</code>:</p>
-<div id="4c748b5e" class="cell" data-execution_count="3">
+<div id="96829f69" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load the Landsat scene and restore its CRS from the spatial_ref variable</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>landsat <span class="op">=</span> xr.open_dataset(os.path.join(<span class="st">'..'</span>, <span class="st">'..'</span>, <span class="st">'data'</span>,</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                            <span class="st">'eaton-palisades-fire'</span>, </span>
@@ -347,8 +347,8 @@ window.Quarto = {
 <section id="true-color-vs-false-color" class="level3">
 <h3 class="anchored" data-anchor-id="true-color-vs-false-color">True Color vs False Color</h3>
 <p>A true color image shows the red, green, and blue bands as we would see them. A false color image assigns other bands to the display’s red, green, and blue channels. Here, I use shortwave infrared, near-infrared, and red. Healthy vegetation reflects strongly in near-infrared, so it appears bright green, while burned land reflects more shortwave infrared and less near-infrared, so it appears reddish-brown.</p>
-<p>Two mixes make both images display correctly. The reflectance values are much larger than the 0-1 range <code>imshow</code> expects, so <code>robust = True</code> scales the colors using the 2nd-98th percentiles of the data. Some bands also contain <code>NaN</code> values, which I fill with 0.</p>
-<div id="c1d62869" class="cell" data-execution_count="4">
+<p>Two fixes make both images display correctly. The reflectance values are much larger than the 0-1 range <code>imshow</code> expects, so <code>robust = True</code> scales the colors using the 2nd-98th percentiles of the data. Some bands also contain <code>NaN</code> values, which I fill with 0.</p>
+<div id="349079f5" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">1</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="dv">13</span>))</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># True color: red, green, blue</span></span>
@@ -378,7 +378,7 @@ window.Quarto = {
 <section id="mapping-the-fire-scars" class="level3">
 <h3 class="anchored" data-anchor-id="mapping-the-fire-scars">Mapping The Fire Scars</h3>
 <p>To map the fire perimeters over the false color image, I first reproject them to the Landsat CRS so the two layers line up:</p>
-<div id="02cca930" class="cell" data-execution_count="5">
+<div id="014e7fc2" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Reproject fire perimeters to match the Landsat CRS (UTM zone 11N)</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>eaton_utm <span class="op">=</span> eaton.to_crs(landsat.rio.crs)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>pali_utm <span class="op">=</span> pali.to_crs(landsat.rio.crs)</span>
@@ -411,7 +411,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p>The reddish-brown burn scars line up closely with both fire perimeters, while the ubnurned vegetation around them appears bright green. Water absorbs these wavelengths and appears black, and urban areas appear gray. Parts of each perimeter that overlap neighborhoods also appear gray instead of reddish-brown, since burned buildings and pavement don’t reflect light the way burned vegetation does. This raises the next question: how much of each perimeter was neighborhoods, and how much was vegetation?</p>
+<p>The reddish-brown burn scars line up closely with both fire perimeters, while the unburned vegetation around them appears bright green. Water absorbs these wavelengths and appears black, and urban areas appear gray. Parts of each perimeter that overlap neighborhoods also appear gray instead of reddish-brown, since burned buildings and pavement don’t reflect light the way burned vegetation does. This raises the next question: how much of each perimeter was neighborhoods, and how much was vegetation?</p>
 </section>
 </section>
 <section id="analysis-2-land-cover-within-the-fire-perimeters" class="level2">
@@ -419,7 +419,7 @@ window.Quarto = {
 <section id="finding-the-land-cover-map" class="level3">
 <h3 class="anchored" data-anchor-id="finding-the-land-cover-map">Finding The Land Cover Map</h3>
 <p>I search the Microsoft Planetary Computer STAC catalog for the 2023 land cover map over both fires. STAC searches need the bounding box in EPSG:4326 (latitude and longitude), so I reproject both perimeters and take their combined bounds. The search returns two maps, because the 2022 map ends on January 1, 2023 and also matches the date, so I keep the one that starts in 2023.</p>
-<div id="97e7c4c8" class="cell" data-execution_count="6">
+<div id="99c794b0" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Bounding box around both fires in EPSG:4326, as required by the STAC search</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>fires_bbox <span class="op">=</span> <span class="bu">list</span>(pd.concat([eaton.to_crs(<span class="st">'epsg:4326'</span>), pali.to_crs(<span class="st">'epsg:4326'</span>)])</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>                  .total_bounds)</span>
@@ -445,8 +445,8 @@ window.Quarto = {
 </section>
 <section id="clipping-the-raster-to-each-fire" class="level3">
 <h3 class="anchored" data-anchor-id="clipping-the-raster-to-each-fire">Clipping The Raster to Each Fire</h3>
-<p>To clip a polygon, <code>rio.clip()</code> builds a mask with one value per pixel of the raster it receives, which is slow for 5 billion pixels. So, I clip in two steps: first to each perimeter’s bounding box wih <code>rio.clip_box()</code>, which only selects rows and columns, then to the detailed perimeter.</p>
-<div id="4b6e911a" class="cell" data-execution_count="7">
+<p>To clip a polygon, <code>rio.clip()</code> builds a mask with one value per pixel of the raster it receives, which is slow for 5 billion pixels. So, I clip in two steps: first to each perimeter’s bounding box with <code>rio.clip_box()</code>, which only selects rows and columns, then to the detailed perimeter.</p>
+<div id="db76e1ea" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check that the perimeters and the land cover raster share a CRS</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="cf">assert</span> eaton_utm.crs <span class="op">==</span> lulc.rio.crs <span class="kw">and</span> pali_utm.crs <span class="op">==</span> lulc.rio.crs</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -458,7 +458,7 @@ window.Quarto = {
 <section id="checking-the-crs-before-calculating-areas" class="level3">
 <h3 class="anchored" data-anchor-id="checking-the-crs-before-calculating-areas">Checking The CRS Before Calculating Areas</h3>
 <p>Before calculating any areas, I need a CRS that doesn’t distort them in this region. The raster is in UTM zone 11N, a projected CRS in meters with 10 m pixels, so each pixel covers 100 <span class="math inline">\(m^2\)</span> and I can get areas by counting pixels. The original fire perimeters, however, are in Web Mercator (EPSG:3857), the projection used by web maps. It is also projected and in meters, so <code>.area</code> happily returns an answer, but it stretches areas more and more the farther you are from the equator:</p>
-<div id="88bc33cf" class="cell" data-execution_count="8">
+<div id="8f4fa558" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare each perimeter's area in Web Mercator and in UTM zone 11N</span></span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, fire, fire_utm <span class="kw">in</span> [(<span class="st">'Eaton'</span>, eaton, eaton_utm), (<span class="st">'Palisades'</span>, pali, pali_utm)]:</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f'</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>fire<span class="sc">.</span>area<span class="sc">.</span><span class="bu">sum</span>() <span class="op">/</span> <span class="dv">1000</span><span class="op">**</span><span class="dv">2</span><span class="sc">:.1f}</span><span class="ss"> km² in Web Mercator, '</span></span>
@@ -468,12 +468,12 @@ window.Quarto = {
 Palisades: 142.2 km² in Web Mercator, 97.3 km² in UTM 11N</code></pre>
 </div>
 </div>
-<p>At the latitude of Los Angeles, Web Mercator makes both fires almost 50% larger, without any warning. All the areas below are calculated to UTM.</p>
+<p>At the latitude of Los Angeles, Web Mercator makes both fires almost 50% larger, without any warning. All the areas below are calculated in UTM.</p>
 </section>
 <section id="mapping-land-cover-in-both-fires" class="level3">
 <h3 class="anchored" data-anchor-id="mapping-land-cover-in-both-fires">Mapping Land Cover in Both Fires</h3>
 <p>Land cover is categorical data: each number is a label for a class, not a measurement. So instead of a continuous colorbar, I plot each class with its official color and add a legend. The class codes, names, and colors come from the labels table.</p>
-<div id="421477ec" class="cell" data-execution_count="9">
+<div id="3093088e" class="cell" data-execution_count="9">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> pd.read_csv(os.path.join(<span class="st">'..'</span>, <span class="st">'..'</span>, <span class="st">'data'</span>,</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>                      <span class="st">'eaton-palisades-fire'</span>, </span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>                      <span class="st">'io-lulc-9-class-labels.csv'</span>))</span>
@@ -507,12 +507,12 @@ Palisades: 142.2 km² in Web Mercator, 97.3 km² in UTM 11N</code></pre>
 </div>
 </div>
 </div>
-<p>Both perimeters are mostly rangeland, trees, and built area. In the Eaton fire, these classes form fairly distinct zones: built area along the Southern and Western edges, where the fire reached Altadena’s neighborhoods, and rangeland and trees in the hills to the North. In the Palisades Fire, the three classes are more mixed together.</p>
+<p>Both perimeters are mostly rangeland, trees, and built area. In the Eaton fire, these classes form fairly distinct zones: built area along the southern and western edges, where the fire reached Altadena’s neighborhoods, and rangeland and trees in the hills to the north. In the Palisades Fire, the three classes are more mixed together.</p>
 </section>
 <section id="land-cover-statistics" class="level3">
 <h3 class="anchored" data-anchor-id="land-cover-statistics">Land Cover Statistics</h3>
 <p>To compare the fires with numbers, I count the pixels in each class with <code>np.unique()</code>, add the class names, and convert the counts to areas and percentages. I do the same steps for both fires, so I write them as a function:</p>
-<div id="bec284a0" class="cell" data-execution_count="10">
+<div id="2733316a" class="cell" data-execution_count="10">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> land_cover_stats(fire_lulc, labels):</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Return the area (km²) and percentage of each land cover class in a clipped raster."""</span></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Count pixels per class, dropping No Data (pixels outside the perimeter)</span></span>
@@ -531,7 +531,7 @@ Palisades: 142.2 km² in Web Mercator, 97.3 km² in UTM 11N</code></pre>
 <span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>pali_classes <span class="op">=</span> land_cover_stats(pali_lulc, labels)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>As a check, the total area of the land cover pixels matches each perimeter’s area in UTM to one decimal place (56.9 <span class="math inline">\(km^2\)</span> for Eaton and 97.3 <span class="math inline">\(km^2\)</span> for Palisades), which confirms the clipping and pixel counts are correct.</p>
-<div id="2fc4baf3" class="cell" data-execution_count="11">
+<div id="66f93506" class="cell" data-execution_count="11">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">11</span>, <span class="dv">4</span>), sharex<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, classes, title <span class="kw">in</span> <span class="bu">zip</span>(axes, [eaton_classes, pali_classes], [<span class="st">'Eaton Fire'</span>, <span class="st">'Palisades Fire'</span>]):</span>
@@ -567,7 +567,7 @@ Palisades: 142.2 km² in Web Mercator, 97.3 km² in UTM 11N</code></pre>
 <h2 class="anchored" data-anchor-id="takeaways">Takeaways</h2>
 <ul>
 <li><strong>The fires burned where wildland meets neighborhoods.</strong> The false color image shows burn scars filling both perimeters, and the land cover data shows that about a fifth of each perimeter was built area. Both fires reached well beyond the hillsides into developed areas.</li>
-<li><strong>Most of the burned areas was vegetation that burns readily.</strong> Rangeland, which lumps together grasses and shrubs such as chaparral, covered about half of each perimeter, and trees covered more than a quarter.</li>
+<li><strong>Most of the burned area was vegetation that burns readily.</strong> Rangeland, which lumps together grasses and shrubs such as chaparral, covered about half of each perimeter, and trees covered more than a quarter.</li>
 <li><strong>Check the CRS before calculating areas.</strong> Calculating areas in Web Mercator would have overestimated both fires by almost 50%, with no error or warning.</li>
 </ul>
 <p>These results also have limitations. The land cover map is from 2023, so new construction, other fires, or vegetation regrowth could have changed the landscape before January 2025. And land cover only shows what was on the ground, not what burned or how severely. Answering those questions would take burn severity data or building damage inspections.</p>
