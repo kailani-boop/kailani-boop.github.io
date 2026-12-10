@@ -11,6 +11,8 @@ The site has a short bio, an About page with my education, skills, and experienc
 | Post | Topics |
 |------|--------|
 | [Lights Out in Houston](https://kailani-boop.github.io/posts/houston-blackout/) | Remote sensing, VIIRS night lights, OpenStreetMap, spatial analysis in R |
+| [Before and After the Flames: Mapping the Eaton and Palisades Fires with Python](https://kailani-boop.github.io/posts/eaton-palisades-fires/) | Remote sensing, Landsat false color imagery, land cover statistics, STAC catalogs, geospatial analysis in Python |
+| [Bluff Retreat from Ellwood to Goleta Beach: Does Development Matter?](https://kailani-boop.github.io/iv-bluff-erosion/reports/iv_bluffs.html) | Statistics, modeling, R, DAGs |
 
 ## Repository structure
 
@@ -23,7 +25,11 @@ kailani-boop.github.io/
 ├── styles.css           # custom styling
 ├── posts/               # one folder per blog post
 │   └── houston-blackout/
-│       └── index.qmd
+│   │   └── index.qmd
+│   └── eaton-palisades-fires/
+│       ├── index.qmd
+│       ├── fire-post.jpg
+│       └── preview.png
 ├── _freeze/             # saved results of code chunks (so posts don't re-run)
 └── docs/                # rendered website (published by GitHub Pages)
 ```
@@ -32,6 +38,7 @@ kailani-boop.github.io/
 
 - [Quarto](https://quarto.org/) for the website and blog
 - R (`tidyverse`, `sf`, `stars`, `terra`, `tmap`) for analysis
+- Python (`geopandas`, `xarray`, `rioxarray`, `pystac-client`, `pandas`, `matplotlib`) for analysis
 - GitHub Pages for hosting
 
 ## Rendering the site locally
