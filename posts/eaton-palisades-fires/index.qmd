@@ -21,7 +21,7 @@ This post walks through the highlights of my analysis. The full notebooks, inclu
 
 ## About
 
-In January 2025, two wildfires broke out in Los Angeles County within a day of each other. The Palisades Fire started on January 7 in the Santa Monica Mountains above Pacific Palisades, and the Eaton Fire started on January 8 in the foothills of the San Gabriel Mountains above Altadena. Driven by strong Santa Ana winds, the Palisades Fire burned about 23,400 acres and the Eaton Fire about 14,000 acres, destroying thousands of homes and making them among the most destructive wildfires in California's history. 
+On January 7, 2025, two wildfires broke out in Los Angeles County within hours of each other. The Palisades Fire started that morning in the Santa Monica Mountains above Pacific Palisades, and the Eaton Fire started that evening in the foothills of the San Gabriel Mountains above Altadena (CAL FIRE, 2025a, 2025b). Driven by strong Santa Ana winds, the Palisades Fire burned about 23,400 acres and the Eaton Fire about 14,000 acres (Los Angeles County Enterprise GIS, 2025), and together they destroyed thousands of structures (CAL FIRE, 2025a, 2025b). 
 
 Both fires burned along the wildland-urban interface, where hillsides of chaparral and trees meet neighborhoods. In this post, I use two datasets to look at the fires from two angles: 
 
@@ -162,11 +162,11 @@ The reddish-brown burn scars line up closely with both fire perimeters, while th
 
 ## Analysis 2: Land Cover Within The Fire Perimeters
 
-The code in this section, up to the categorical land cover map is adapted from the EDS 220 Land cover statistics lesson (Galaz García, 2026b). I extended it to analyze both fire together and wrote the land cover statistics as a function.
+The code in this section, up to the categorical land cover map, is adapted from the EDS 220 Land cover statistics lesson (Galaz García, 2026b). I extended it to analyze both fires together and wrote the land cover statistics as a function.
 
 ### Finding The Land Cover Map
 
-To find the land cover data, I query the Microsoft Planetary Computer STAC catalog with a bounding box that covers both fires. The catalog only takes coordinates in latitude and longitude (EPSG:4326), so I convert both perimeteres before taking their combined extent. Asking for 2023 actually returns two maps. The 2022 map runs until January 1, 2023, so it overlaps my date range too. I keep the map whose start date is in 2023. 
+To find the land cover data, I query the Microsoft Planetary Computer STAC catalog with a bounding box that covers both fires. The catalog only takes coordinates in latitude and longitude (EPSG:4326), so I convert both perimeters before taking their combined extent. Asking for 2023 actually returns two maps. The 2022 map runs until January 1, 2023, so it overlaps my date range too. I keep the map whose start date is in 2023. 
 
 ```{python}
 # Bounding box around both fires in EPSG:4326, as required by the STAC search
@@ -207,7 +207,7 @@ pali_lulc = lulc.rio.clip_box(*pali_utm.total_bounds).rio.clip(pali_utm.geometry
 
 ### Checking The CRS Before Calculating Areas
 
-Area calculations are only trustworthy if the map projection keeps areas accurate where the data is. The land cover raster uses UTM zone 11N, which measures in meteres and barely distorts the areas around Los Angeles. Its pixels are 10 m on each side, so every pixel represents 100 $m^2$, and counting pixels gives me area. The fire perimeters, on the other hand, came in Web Mercator (EPSG:3857), the projection behind most online maps. Web Mercator also uses meters, so `geopandas` will calculate an area without complaint. However, the projection exaggerates sizes more and more as you move away from the equator. Comparing the two shows how big that difference is here: 
+Area calculations are only trustworthy if the map projection keeps areas accurate where the data is. The land cover raster uses UTM zone 11N, which measures in meters and barely distorts the areas around Los Angeles. Its pixels are 10 m on each side, so every pixel represents 100 $m^2$, and counting pixels gives me area. The fire perimeters, on the other hand, came in Web Mercator (EPSG:3857), the projection behind most online maps. Web Mercator also uses meters, so `geopandas` will calculate an area without complaint. However, the projection exaggerates sizes more and more as you move away from the equator. Comparing the two shows how big that difference is here: 
 
 ```{python}
 # Compare each perimeter's area in Web Mercator and in UTM zone 11N
@@ -221,7 +221,7 @@ In Web Mercator, both fires come out almost 50% bigger than in UTM, and nothing 
 
 ### Mapping Land Cover in Both Fires
 
-The land cover values are category codes (for example, 2 means trees and 7 means built area), so a 7 isn't "more" than a 2. A continuous color scale would suggest an order that doesn't exist, so instead I give each class its offical color from the labels table and add a legend.  
+The land cover values are category codes (for example, 2 means trees and 7 means built area), so a 7 isn't "more" than a 2. A continuous color scale would suggest an order that doesn't exist, so instead I give each class its official color from the labels table and add a legend.  
 
 ```{python}
 #| fig-cap: "2023 land cover within the Eaton and Palisades fire perimeters. The two maps are drawn at different scales."
