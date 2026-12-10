@@ -58,7 +58,6 @@ The VIIRS sensor on the Suomi NPP satellite can detect very faint light at night
 
 ```{r}
 #| label: setup
-#| include: false
 
 library(tidyverse)   # data wrangling
 library(sf)          # vector data
@@ -118,7 +117,7 @@ night_feb16 <- st_mosaic(feb16_tile1, feb16_tile2)
 
 ### 2. Find where the lights went out
 
-I subtracted the February 16th brightness from the February 7th brightness. Anywhere the light dropped by more than 200 nW cm$^{-2}$ sr$^{-1}$ (a unit of radiance, essentially "how much light per area") was flagged as a likely blackout. I then turned those cells into polygons, cropped them to the Houston area, and reprojected them to the Texas Albers Equal Area projection (EPSG:3083), which keeps area measurements consistent across Texas. 
+I subtracted the February 16th brightness from the February 7th brightness. Anywhere the light dropped by more than 200 nW cm$^{-2}$ sr$^{-1}$ (a unit of radiance, essentially "how much light per area") was flagged as a likely blackout. I then turned those cells into polygons, cropped them to the Houston area, and reprojected them to the Texas Centric Albers Equal Area projection (EPSG:3083), which keeps area measurements consistent across Texas. 
 
 ```{r}
 #| label: step2-blackout-mask
@@ -203,7 +202,7 @@ light_map <- function(r, title) {
   tm_shape(r) +
     tm_raster(col.scale = tm_scale_intervals(breaks = light_breaks,
                                              values = "viridis"),
-              col.legend = tm_legend(title = "Night light intensity\n(nW cm⁻² sr⁻¹)")) +
+              col.legend = tm_legend(title = "Night light intensity\n(nW cm^(-2) sr^(-1)")) +
     tm_title(title) +
     tm_scalebar(position = c("left", "bottom")) +
     tm_compass(position = c("right", "top"))
