@@ -29,6 +29,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -169,9 +204,18 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#my-question" id="toc-my-question" class="nav-link" data-scroll-target="#my-question">My Question</a></li>
   </ul></li>
-  <li><a href="#why-this-matters" id="toc-why-this-matters" class="nav-link" data-scroll-target="#why-this-matters">Why This Matters</a></li>
+  <li><a href="#why-this-matters" id="toc-why-this-matters" class="nav-link" data-scroll-target="#why-this-matters">Why This Matters</a>
+  <ul class="collapse">
+  <li><a href="#texas-is-on-its-own-grid" id="toc-texas-is-on-its-own-grid" class="nav-link" data-scroll-target="#texas-is-on-its-own-grid">Texas Is On Its Own Grid</a></li>
+  </ul></li>
   <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
-  <li><a href="#approach" id="toc-approach" class="nav-link" data-scroll-target="#approach">Approach</a></li>
+  <li><a href="#approach" id="toc-approach" class="nav-link" data-scroll-target="#approach">Approach</a>
+  <ul class="collapse">
+  <li><a href="#stitch-the-satellite-images-together" id="toc-stitch-the-satellite-images-together" class="nav-link" data-scroll-target="#stitch-the-satellite-images-together">1. Stitch the satellite images together</a></li>
+  <li><a href="#find-where-the-lights-went-out" id="toc-find-where-the-lights-went-out" class="nav-link" data-scroll-target="#find-where-the-lights-went-out">2. Find where the lights went out</a></li>
+  <li><a href="#remove-the-highways" id="toc-remove-the-highways" class="nav-link" data-scroll-target="#remove-the-highways">3. Remove the highways</a></li>
+  <li><a href="#count-the-homes" id="toc-count-the-homes" class="nav-link" data-scroll-target="#count-the-homes">4. Count the homes</a></li>
+  </ul></li>
   <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a>
   <ul class="collapse">
   <li><a href="#houston-before-and-after" id="toc-houston-before-and-after" class="nav-link" data-scroll-target="#houston-before-and-after">Houston Before and After</a></li>
@@ -254,8 +298,12 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="why-this-matters">Why This Matters</h2>
 <p>The Great Texas Freeze consisted of three back-to-back storms from February 10th to the 20th of 2021. The storms brought heavy snow, sleet, and freezing rain. With these dangerous conditions, it led to widespread closures and accidents on a lot of the roads. Many counties experienced the coldest weather they’ve had in 70+ years. Demand on the power grid spiked as people tried to stay warm, while power plants, natural gas wells, and pipelines froze and went offline. Texas rarely gets this cold, so these facilities weren’t equipped with sufficient winterization. To keep the whole grid from collapsing, the Electric Reliability Council of Texas (ERCOT) ordered rolling blackouts, many of which lasted for days on end. At its peak, more than 4.5 million homes and businesses were without power.</p>
 <p>The human cost was severe. Estimated deaths ranged from over 200 to hundreds more (depending on the source), driven by cold exposure, power loss, and related emergencies. The Texas Department of State Health Services confirmed 246 deaths which consisted of 161 males and 85 females. Their ages ranged from 1 to 102, however, the majority of people were aged 60 and older. Burst pipes, boil-water notices, and empty grocery shelves followed. The economic toll was also extreme. The total property and economic damages reached tens of billions of dollars. Freezing temperatures and power losses at treatment and pumping facilities caused hundreds of main breaks and plumbing failures. Millions of residents faced water pressure drops or boil-water notices.</p>
-<p>A federal investigation by FERC and NERC found that the single largest cause of the generation shortfall was equipment freezing at power plants, followed closely by natural gas fuel supply problems, and that many of these failures had been flagged after a similar (smaller) cold snap in 2011 (FERC &amp; NERC, 2021). Researchers studying the crisis have described it as a case of <em>cascading risk</em>: the gas system, the power system, and the water system all depended on each other, so a failure in one rippled into the others (Busby et al., 2021). Texas also runs its own grid that is only weakly connected to the rest of the country, which limited how much power it could import when its own supply collapsed.</p>
+<p>A federal investigation by FERC and NERC found that the single largest cause of the generation shortfall was equipment freezing at power plants, followed closely by natural gas fuel supply problems, and that many of these failures had been flagged after a similar (smaller) cold snap in 2011 (FERC &amp; NERC, 2021). Researchers studying the crisis have described it as a case of <em>cascading risk</em>: the gas system, the power system, and the water system all depended on each other, so a failure in one rippled into the others (Busby et al., 2021).</p>
+<section id="texas-is-on-its-own-grid" class="level3">
+<h3 class="anchored" data-anchor-id="texas-is-on-its-own-grid">Texas Is On Its Own Grid</h3>
+<p>What made things even worse is that Texas runs its own power grid. The continental U.S. is split into three main grids: the Eastern Interconnection, the Western Interconnection, and the Texas Interconnection. The Texas Interconnection is managed by ERCOT and covers most of the state. Texas has kept its grid separate largely so that it doesn’t fall under federal regulation of interstate electricity sales. The downside is that ERCOT has only a few small connections to its neighbors. When other regions run short on power, they can import electricity from nearby states, but Texas couldn’t borrow nearly enough to make up for all of the power plants that went offline (Wikipedia contributors, 2021). When its own supply collapsed, Texas was mostly on its own.</p>
 <p>The bigger lesson is about preparedness. Infrastructure is designed around the weather we expect, and a changing climate is making “expected” harder to define. Whatever role climate change played in this particular cold outbreak, the 2021 crisis showed what happens when a system is not built for the extremes it might face. Tools that can quickly show <em>where</em> a disaster hit hardest, like the one in this post, can help target emergency response and future investment.</p>
+</section>
 </section>
 <section id="data" class="level2">
 <h2 class="anchored" data-anchor-id="data">Data</h2>
@@ -295,15 +343,86 @@ window.Quarto = {
 </section>
 <section id="approach" class="level2">
 <h2 class="anchored" data-anchor-id="approach">Approach</h2>
-<p>The workflow has four steps:</p>
-<ol type="1">
-<li><strong>Stitch the satellite images together.</strong> Houston sits on the border between two VIIRS tiles, so I merged the tiles for each date into a single image.<br>
-</li>
-<li><strong>Find where the lights went out.</strong> I subtracted the February 16th brightness from the February 7th brightness. Anywhere the light dropped by more than 200 nW cm<span class="math inline">\(^{-2}\)</span> sr<span class="math inline">\(^{-1}\)</span> (a unit of radiance, essentially “how much light per area”) was flagged as a likely blackout.</li>
-<li><strong>Remove the highways.</strong> Highway lighting and traffic lights can dim for reasons that have nothing to do with home power, like fewer people driving during a snowstorm. I removed everything within 200 meters of a highway so those changes wouldn’t be mistaken for a blackout.</li>
-<li><strong>Count the homes.</strong> Finally, I overlaid OpenStreetMap building footprints and counted residential buildings that fell inside the remaining blackout areas.</li>
-</ol>
-<p>All of the area and distance calculations were done in the Texas Centric Albers Equal Area projection (EPSG:3083), which keeps area measurements consistent across Texas.</p>
+<p>The workflow has four steps. Click “Show code” under each step to see how I did it in R.</p>
+<section id="stitch-the-satellite-images-together" class="level3">
+<h3 class="anchored" data-anchor-id="stitch-the-satellite-images-together">1. Stitch the satellite images together</h3>
+<p>Houston sits on the border between two VIIRS tiles, so I merged the tiles for each date into a single image.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Combine the two tiles for each date into one raster</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>night_feb07 <span class="ot">&lt;-</span> <span class="fu">st_mosaic</span>(feb07_tile1, feb07_tile2)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>night_feb16 <span class="ot">&lt;-</span> <span class="fu">st_mosaic</span>(feb16_tile1, feb16_tile2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="find-where-the-lights-went-out" class="level3">
+<h3 class="anchored" data-anchor-id="find-where-the-lights-went-out">2. Find where the lights went out</h3>
+<p>I subtracted the February 16th brightness from the February 7th brightness. Anywhere the light dropped by more than 200 nW cm<span class="math inline">\(^{-2}\)</span> sr<span class="math inline">\(^{-1}\)</span> (a unit of radiance, essentially “how much light per area”) was flagged as a likely blackout. I then turned those cells into polygons, cropped them to the Houston area, and reprojected them to the Texas Albers Equal Area projection (EPSG:3083), which keeps area measurements consistent across Texas.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Change in night light intensity between the two dates</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>change <span class="ot">&lt;-</span> night_feb07 <span class="sc">-</span> night_feb16</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep only cells where light dropped by more than 200 nW cm-2 sr-1</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>blackout_mask <span class="ot">&lt;-</span> change</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>blackout_mask[blackout_mask <span class="sc">&lt;=</span> <span class="dv">200</span>] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert the raster mask to polygons and fix any invalid geometries</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>blackout_mask <span class="ot">&lt;-</span> <span class="fu">st_as_sf</span>(blackout_mask) <span class="sc">|&gt;</span> <span class="fu">st_make_valid</span>()</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Bounding box for the Houston metro area</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>houston_coords <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">96.5</span>, <span class="dv">29</span>), <span class="fu">c</span>(<span class="sc">-</span><span class="fl">96.5</span>, <span class="fl">30.5</span>), <span class="fu">c</span>(<span class="sc">-</span><span class="fl">94.5</span>, <span class="fl">30.5</span>),</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>                        <span class="fu">c</span>(<span class="sc">-</span><span class="fl">94.5</span>, <span class="dv">29</span>), <span class="fu">c</span>(<span class="sc">-</span><span class="fl">96.5</span>, <span class="dv">29</span>))</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>houston_bbox <span class="ot">&lt;-</span> <span class="fu">st_sfc</span>(<span class="fu">st_polygon</span>(<span class="fu">list</span>(houston_coords)), <span class="at">crs =</span> <span class="dv">4326</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Crop to Houston and reproject to Texas Centric Albers Equal Area</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>blackout <span class="ot">&lt;-</span> <span class="fu">st_crop</span>(blackout_mask, houston_bbox) <span class="sc">|&gt;</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_transform</span>(<span class="at">crs =</span> <span class="dv">3083</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="remove-the-highways" class="level3">
+<h3 class="anchored" data-anchor-id="remove-the-highways">3. Remove the highways</h3>
+<p>Highway lighting and traffic lights can dim for reasons that have nothing to do with home power, like fewer people driving during a snowstorm. I removed everything within 200 meters of a highway so those changes wouldn’t be mistaken for a blackout.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Buffer highways by 200 m and merge into one shape</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>highways_union <span class="ot">&lt;-</span> highways <span class="sc">|&gt;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_transform</span>(<span class="at">crs =</span> <span class="dv">3083</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_buffer</span>(<span class="at">dist =</span> <span class="dv">200</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">st_union</span>()</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Remove the highway zone from the blackout areas</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>no_highway <span class="ot">&lt;-</span> <span class="fu">st_difference</span>(blackout, highways_union)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Blackout area before and after removing highways (km^2)</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>blackout_area_km2   <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">sum</span>(<span class="fu">st_area</span>(blackout))) <span class="sc">/</span> <span class="fl">1e6</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>no_highway_area_km2 <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">sum</span>(<span class="fu">st_area</span>(no_highway))) <span class="sc">/</span> <span class="fl">1e6</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
+<section id="count-the-homes" class="level3">
+<h3 class="anchored" data-anchor-id="count-the-homes">4. Count the homes</h3>
+<p>Finally, I overlaid OpenStreetMap building footprints and counted residential buildings that fell inside the remaining blackout areas.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Reproject homes to match the blackout data</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>homes <span class="ot">&lt;-</span> <span class="fu">st_transform</span>(homes, <span class="at">crs =</span> <span class="dv">3083</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep only homes that fall inside the blackout areas</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>homes_filtered <span class="ot">&lt;-</span> <span class="fu">st_filter</span>(homes, no_highway)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Count homes and the percent that lost power</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>n_homes <span class="ot">&lt;-</span> <span class="fu">nrow</span>(homes)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>n_lost <span class="ot">&lt;-</span> <span class="fu">nrow</span>(homes_filtered)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>pct_lost <span class="ot">&lt;-</span> <span class="fu">round</span>(n_lost <span class="sc">/</span> n_homes <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section>
 </section>
 <section id="results" class="level2">
 <h2 class="anchored" data-anchor-id="results">Results</h2>
@@ -311,6 +430,31 @@ window.Quarto = {
 <h3 class="anchored" data-anchor-id="houston-before-and-after">Houston Before and After</h3>
 <p>The first thing to look at is the raw satellite data. Both maps use the same color scale, so a change in color is a real change in brightness.</p>
 <div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Crop the night light rasters to Houston for mapping</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>feb07_houston <span class="ot">&lt;-</span> <span class="fu">st_crop</span>(night_feb07, houston_bbox)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>feb16_houston <span class="ot">&lt;-</span> <span class="fu">st_crop</span>(night_feb16, houston_bbox)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Use the same breaks for both maps so they can be compared directly</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>light_breaks <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">50</span>, <span class="dv">100</span>, <span class="dv">200</span>, <span class="dv">500</span>, <span class="dv">1000</span>, <span class="cn">Inf</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>light_map <span class="ot">&lt;-</span> <span class="cf">function</span>(r, title) {</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_shape</span>(r) <span class="sc">+</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_raster</span>(<span class="at">col.scale =</span> <span class="fu">tm_scale_intervals</span>(<span class="at">breaks =</span> light_breaks,</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>                                             <span class="at">values =</span> <span class="st">"viridis"</span>),</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>              <span class="at">col.legend =</span> <span class="fu">tm_legend</span>(<span class="at">title =</span> <span class="st">"Night light intensity</span><span class="sc">\n</span><span class="st">(nW cm⁻² sr⁻¹)"</span>)) <span class="sc">+</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_title</span>(title) <span class="sc">+</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_scalebar</span>(<span class="at">position =</span> <span class="fu">c</span>(<span class="st">"left"</span>, <span class="st">"bottom"</span>)) <span class="sc">+</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tm_compass</span>(<span class="at">position =</span> <span class="fu">c</span>(<span class="st">"right"</span>, <span class="st">"top"</span>))</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="fu">tmap_arrange</span>(</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">light_map</span>(feb07_houston, <span class="st">"Before the storms: Feb 7, 2021"</span>),</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">light_map</span>(feb16_houston, <span class="st">"During the blackouts: Feb 16, 2021"</span>),</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  <span class="at">nrow =</span> <span class="dv">1</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <div id="fig-night-lights" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -329,6 +473,24 @@ Figure&nbsp;1: Night light intensity over the Houston area before (Feb 7) and du
 <section id="where-homes-lost-power" class="level3">
 <h3 class="anchored" data-anchor-id="where-homes-lost-power">Where Homes Lost Power</h3>
 <div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>houston_bbox_3083 <span class="ot">&lt;-</span> <span class="fu">st_transform</span>(houston_bbox, <span class="at">crs =</span> <span class="dv">3083</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tm_shape</span>(houston_bbox_3083) <span class="sc">+</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_borders</span>(<span class="at">col =</span> <span class="st">"grey40"</span>) <span class="sc">+</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_shape</span>(no_highway) <span class="sc">+</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_polygons</span>(<span class="at">fill =</span> <span class="st">"grey80"</span>, <span class="at">col =</span> <span class="st">"grey80"</span>) <span class="sc">+</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_shape</span>(homes_filtered) <span class="sc">+</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_polygons</span>(<span class="at">fill =</span> <span class="st">"firebrick"</span>, <span class="at">col =</span> <span class="st">"firebrick"</span>) <span class="sc">+</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_add_legend</span>(<span class="at">type =</span> <span class="st">"polygons"</span>,</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>                <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Blackout area (excluding highways)"</span>,</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>                           <span class="st">"Homes that lost power"</span>),</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>                <span class="at">fill =</span> <span class="fu">c</span>(<span class="st">"grey80"</span>, <span class="st">"firebrick"</span>)) <span class="sc">+</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_title</span>(<span class="st">"Houston homes that lost power, February 2021"</span>) <span class="sc">+</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_scalebar</span>(<span class="at">position =</span> <span class="fu">c</span>(<span class="st">"left"</span>, <span class="st">"bottom"</span>)) <span class="sc">+</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tm_compass</span>(<span class="at">position =</span> <span class="fu">c</span>(<span class="st">"right"</span>, <span class="st">"top"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div class="cell-output-display">
 <div id="fig-homes" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -347,6 +509,14 @@ Figure&nbsp;2: Residential buildings (red) inside blackout areas (gray). Blackou
 <section id="how-many-homes" class="level3">
 <h3 class="anchored" data-anchor-id="how-many-homes">How Many Homes?</h3>
 <div class="cell">
+<details class="code-fold">
+<summary>Show code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="st">`</span><span class="at">Residential buildings in study area</span><span class="st">`</span> <span class="ot">=</span> n_homes,</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>       <span class="st">`</span><span class="at">Inside blackout areas</span><span class="st">`</span> <span class="ot">=</span> n_lost,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>       <span class="st">`</span><span class="at">Percent</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">paste0</span>(pct_lost, <span class="st">"%"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">format.args =</span> <span class="fu">list</span>(<span class="at">big.mark =</span> <span class="st">","</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">full_width =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 <div id="tbl-homes" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-homes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -403,12 +573,13 @@ Table&nbsp;1: Estimated Houston-area homes that lost power, February 2021
 <h2 class="anchored" data-anchor-id="references">References</h2>
 <ul>
 <li>Busby, J. W., Baker, K., Bazilian, M. D., Gilbert, A. Q., Grubert, E., Rai, V., Rhodes, J. D., Shidore, S., Smith, C. A., &amp; Webber, M. E. (2021). Cascading risks: Understanding the 2021 winter blackout in Texas. <em>Energy Research &amp; Social Science, 77</em>, 102106. <a href="https://doi.org/10.1016/j.erss.2021.102106" class="uri">https://doi.org/10.1016/j.erss.2021.102106</a></li>
+<li>EDS 223: Geospatial Analysis &amp; Remote Sensing, Homework 4. UC Santa Barbara, Bren School.</li>
 <li>FERC, NERC, and Regional Entity Staff. (2021). <em>The February 2021 cold weather outages in Texas and the South Central United States.</em> Federal Energy Regulatory Commission. <a href="https://www.ferc.gov/media/february-2021-cold-weather-outages-texas-and-south-central-united-states-ferc-nerc-and" class="uri">https://www.ferc.gov/media/february-2021-cold-weather-outages-texas-and-south-central-united-states-ferc-nerc-and</a></li>
 <li>Román, M. O., Wang, Z., Sun, Q., Kalb, V., Miller, S. D., Molthan, A., et al.&nbsp;(2018). NASA’s Black Marble nighttime lights product suite. <em>Remote Sensing of Environment, 210</em>, 113–143. <a href="https://doi.org/10.1016/j.rse.2018.03.008" class="uri">https://doi.org/10.1016/j.rse.2018.03.008</a></li>
 <li>Román, M. O., Wang, Z., Shrestha, R., Yao, T., &amp; Kalb, V. (2019). <em>VIIRS/NPP Daily Gridded Day Night Band 15 arc-second Linear Lat Lon Grid Night (VNP46A1), Version 1</em> [Dataset]. NASA LAADS DAAC. <a href="https://doi.org/10.5067/VIIRS/VNP46A1.001" class="uri">https://doi.org/10.5067/VIIRS/VNP46A1.001</a></li>
 <li>OpenStreetMap contributors. (2021). <em>OpenStreetMap data for Texas</em> [Dataset]. Geofabrik. <a href="https://download.geofabrik.de/" class="uri">https://download.geofabrik.de/</a></li>
 <li>Texas Department of State Health Services. (2021). <em>February 2021 Winter Storm-Related Deaths – Texas.</em></li>
-<li>EDS 223: Geospatial Analysis &amp; Remote Sensing, Homework 4. UC Santa Barbara, Bren School.</li>
+<li>Wikipedia contributors. (2021). 2021 Texas power crisis. In <em>Wikipedia, The Free Encyclopedia</em>. <a href="https://en.wikipedia.org/wiki/2021_Texas_power_crisis" class="uri">https://en.wikipedia.org/wiki/2021_Texas_power_crisis</a></li>
 </ul>
 
 
