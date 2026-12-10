@@ -70,23 +70,29 @@ library(kableExtra)  # tables
 # set `freeze: auto` in _quarto.yml so the site doesn't re-run this on every render)
 
 # ---- Night lights (two tiles per date) ----
-feb07_tile1 <- read_stars(here("data", "VNP46A1",
+feb07_tile1 <- read_stars(here("data", 
+                "houston-blackout", "VNP46A1",
                 "VNP46A1.A2021038.h08v05.001.2021039064328.tif"))
-feb07_tile2 <- read_stars(here("data", "VNP46A1",
+feb07_tile2 <- read_stars(here("data", 
+                "houston-blackout", "VNP46A1",
                 "VNP46A1.A2021038.h08v06.001.2021039064329.tif"))
-feb16_tile1 <- read_stars(here("data", "VNP46A1",
+feb16_tile1 <- read_stars(here("data", 
+                "houston-blackout", "VNP46A1",
                 "VNP46A1.A2021047.h08v05.001.2021048091106.tif"))
-feb16_tile2 <- read_stars(here("data", "VNP46A1",
+feb16_tile2 <- read_stars(here("data", 
+                "houston-blackout", "VNP46A1",
                 "VNP46A1.A2021047.h08v06.001.2021048091105.tif"))
 
 # ---- Highways ----
-highways <- st_read(here("data", "gis_osm_roads_free_1.gpkg"),
+highways <- st_read(here("data", "houston-blackout", 
+                          "gis_osm_roads_free_1.gpkg"),
                     query = "SELECT * FROM gis_osm_roads_free_1 WHERE
                             fclass='motorway'",
                     quiet = TRUE)
 
 # ---- Residential buildings ----
-homes <- st_read(here("data", "gis_osm_buildings_a_free_1.gpkg"),
+homes <- st_read(here("data", "houston-blackout", 
+                      "gis_osm_buildings_a_free_1.gpkg"),
                  query = "SELECT * FROM gis_osm_buildings_a_free_1
                           WHERE (type IS NULL AND name IS NULL)
                           OR type IN ('residential', 'apartments', 'house',
