@@ -29,7 +29,7 @@ Both fires burned along the wildland-urban interface, where hillsides of chaparr
 2. **What was on the ground before the fires?** Using a land cover map from before the fires, I calculate how much of each fire perimeter was rangeland, trees, and built area.
 
 
-![False color image of the Palisades and Eaton fire scars, February 2025. Burned areas appear reddish-brown and healthy vegetation appears green.](preview.png)
+![Satellite photo of smoke streaming from the Palisades and Eaton fires over Los Angeles and the Pacific Ocean, January 10-11, 2025. Image source: NASA Earth Observatory (2025).](fire-photo.jpg)
 
 
 ## Highlights
@@ -79,6 +79,8 @@ pali = gpd.read_file(os.path.join('..', '..',
 
 
 ## Analysis 1: Fire Scars Through False Color
+
+The code in this section is adapted from EDS 220 Assignment 4 (Galaz García, 2026a).
 
 ### Restoring Geospatial Information
 
@@ -160,9 +162,11 @@ The reddish-brown burn scars line up closely with both fire perimeters, while th
 
 ## Analysis 2: Land Cover Within The Fire Perimeters
 
+The code in this section, up to the categorical land cover map is adapted from the EDS 220 Land cover statistics lesson (Galaz García, 2026b). I extended it to analyze both fire together and wrote the land cover statistics as a function.
+
 ### Finding The Land Cover Map
 
-I search the Microsoft Planetary Computer STAC catalog for the 2023 land cover map over both fires. STAC searches need the bounding box in EPSG:4326 (latitude and longitude), so I reproject both perimeters and take their combined bounds. The search returns two maps, because the 2022 map ends on January 1, 2023 and also matches the date, so I keep the one that starts in 2023. 
+To find the land cover data, I query the Microsoft Planetary Computer STAC catalog with a bounding box that covers both fires. The catalog only takes coordinates in latitude and longitude (EPSG:4326), so I convert both perimeteres before taking their combined extent. Asking for 2023 actually returns two maps. The 2022 map runs until January 1, 2023, so it overlaps my date range too. I keep the map whose start date is in 2023. 
 
 ```{python}
 # Bounding box around both fires in EPSG:4326, as required by the STAC search
@@ -189,7 +193,7 @@ The raster covers a huge area (almost 90,000 $\times$ 57,000 pixels) and is in U
 
 ### Clipping The Raster to Each Fire
 
-To clip a polygon, `rio.clip()` builds a mask with one value per pixel of the raster it receives, which is slow for 5 billion pixels. So, I clip in two steps: first to each perimeter's bounding box with `rio.clip_box()`, which only selects rows and columns, then to the detailed perimeter. 
+This land cover tile is enormous, about 5 billion pixels. Clipping it straight to the detailed fire outlines would mean checking every one of those pixels against the polygons. To speed this up, I first cut the raster down to a rectangle around each fire with `rio.clip_box()`, then clip that much smaller piece to the exact perimeter with `rio.clip()`.
 
 ```{python}
 # Check that the perimeters and the land cover raster share a CRS
@@ -203,7 +207,7 @@ pali_lulc = lulc.rio.clip_box(*pali_utm.total_bounds).rio.clip(pali_utm.geometry
 
 ### Checking The CRS Before Calculating Areas
 
-Before calculating any areas, I need a CRS that doesn't distort them in this region. The raster is in UTM zone 11N, a projected CRS in meters with 10 m pixels, so each pixel covers 100 $m^2$ and I can get areas by counting pixels. The original fire perimeters, however, are in Web Mercator (EPSG:3857), the projection used by web maps. It is also projected and in meters, so `.area` happily returns an answer, but it stretches areas more and more the farther you are from the equator: 
+Area calculations are only trustworthy if the map projection keeps areas accurate where the data is. The land cover raster uses UTM zone 11N, which measures in meteres and barely distorts the areas around Los Angeles. Its pixels are 10 m on each side, so every pixel represents 100 $m^2$, and counting pixels gives me area. The fire perimeters, on the other hand, came in Web Mercator (EPSG:3857), the projection behind most online maps. Web Mercator also uses meters, so `geopandas` will calculate an area without complaint. However, the projection exaggerates sizes more and more as you move away from the equator. Comparing the two shows how big that difference is here: 
 
 ```{python}
 # Compare each perimeter's area in Web Mercator and in UTM zone 11N
@@ -212,12 +216,12 @@ for name, fire, fire_utm in [('Eaton', eaton, eaton_utm), ('Palisades', pali, pa
           f'{fire_utm.area.sum() / 1000**2:.1f} km² in UTM 11N')
 ```
 
-At the latitude of Los Angeles, Web Mercator makes both fires almost 50% larger, without any warning. All the areas below are calculated in UTM. 
+In Web Mercator, both fires come out almost 50% bigger than in UTM, and nothing in the code warns about it. From here on, every area comes from UTM.  
 
 
 ### Mapping Land Cover in Both Fires
 
-Land cover is categorical data: each number is a label for a class, not a measurement. So instead of a continuous colorbar, I plot each class with its official color and add a legend. The class codes, names, and colors come from the labels table. 
+The land cover values are category codes (for example, 2 means trees and 7 means built area), so a 7 isn't "more" than a 2. A continuous color scale would suggest an order that doesn't exist, so instead I give each class its offical color from the labels table and add a legend.  
 
 ```{python}
 #| fig-cap: "2023 land cover within the Eaton and Palisades fire perimeters. The two maps are drawn at different scales."
@@ -273,7 +277,17 @@ eaton_classes = land_cover_stats(eaton_lulc, labels)
 pali_classes = land_cover_stats(pali_lulc, labels)
 ```
 
-As a check, the total area of the land cover pixels matches each perimeter's area in UTM to one decimal place (56.9 $km^2$ for Eaton and 97.3 $km^2$ for Palisades), which confirms the clipping and pixel counts are correct.
+To check the clipping and pixel counts, I compare the total area of the land cover pixels with each perimeter's area in UTM: 
+
+```{python}
+# Check: total land cover area should match each perimeter's area in UTM
+for name, classes, fire_utm in [('Eaton', eaton_classes, eaton_utm),
+                                ('Palisades', pali_classes, pali_utm)]:
+    print(f"{name}: {classes['area_km2'].sum():.1f} km² of land cover pixels, "
+          f"{fire_utm.area.sum() / 1000**2:.1f} km² perimeter")
+```
+
+The two match to one decimal place for both fires, so the clipping and pixel counts appear to be working as expected.
 
 ```{python}
 #| fig-cap: "Percentage of each fire perimeter covered by each land cover class in 2023. Only classes covering more than 1% of a perimeter are shown."
@@ -314,7 +328,11 @@ These results also have limitations. The land cover map is from 2023, so new con
 
 ## References
 
-- EDS 220: Working with Environmental Datasets. Assignment 4 and Land cover statistics lesson. [https://meds-eds-220.github.io/MEDS-eds-220-course/](https://meds-eds-220.github.io/MEDS-eds-220-course/)
+- CAL FIRE. (2025a). *Palisades Fire* [Incident information]. [https://www.fire.ca.gov/incidents/2025/1/7/palisades-fire](https://www.fire.ca.gov/incidents/2025/1/7/palisades-fire)
+- CAL FIRE. (2025b). *Eaton Fire* [Incident information]. [https://www.fire.ca.gov/incidents/2025/1/7/eaton-fire](https://www.fire.ca.gov/incidents/2025/1/7/eaton-fire)
+- Galaz García, C. (2026a). *Assignment 4: Palisades and Eaton fires*. EDS 220: Working with Environmental Datasets. [https://meds-eds-220.github.io/MEDS-eds-220-course/assignments/assignment4-palisades-eaton-fires.html](https://meds-eds-220.github.io/MEDS-eds-220-course/assignments/assignment4-palisades-eaton-fires.html)
+- Galaz García, C. (2026b). *19 Land cover statistics*. EDS 220: Working with Environmental Datasets. [https://meds-eds-220.github.io/MEDS-eds-220-course/book/chapters/lesson-17-raster-wrangling/lesson-17-raster-wrangling.html](https://meds-eds-220.github.io/MEDS-eds-220-course/book/chapters/lesson-17-raster-wrangling/lesson-17-raster-wrangling.html)
+- NASA Earth Observatory. (2025). *Smoke streams from Palisades and Eaton fires* [Image]. [https://science.nasa.gov/earth/earth-observatory/smoke-streams-from-palisades-and-eaton-fires-153813/](https://science.nasa.gov/earth/earth-observatory/smoke-streams-from-palisades-and-eaton-fires-153813/)
 - U.S. Geological Survey. (2020). *Landsat 8-9 Operational Land Imager / Thermal Infrared Sensor Level-2, Collection 2* [Dataset]. Accessed via Microsoft Planetary Computer. [https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2](https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2)
 - Impact Observatory, Microsoft, & Esri. (2023). *10m Annual Land Use Land Cover (9-class) V2* [Dataset]. Microsoft Planetary Computer. [https://planetarycomputer.microsoft.com/dataset/io-lulc-annual-v02](https://planetarycomputer.microsoft.com/dataset/io-lulc-annual-v02)
 - Microsoft Open Source, McFarland, M., Emanuele, R., Morris, D., & Augspurger, T. (2022). *microsoft/PlanetaryComputer: October 2022* (2022.10.28). Zenodo. [https://doi.org/10.5281/zenodo.7261897](https://doi.org/10.5281/zenodo.7261897)
